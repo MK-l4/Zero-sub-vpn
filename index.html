@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>zero — Управление подписками</title>
+  <style>
+    :root {
+      --bg: #1e1612;
+      --card: #2c201a;
+      --card-light: #3a2a22;
+      --border: #523b2f;
+      --accent: #a66a3f;
+      --accent-hover: #bd7c4d;
+      --text: #f3e8df;
+      --muted: #b89f8d;
+      --danger: #a83c32;
+      --ok: #5e8c4f;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .container { max-width: 900px; margin: 0 auto; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+    h1, h2, h3 { margin-top: 0; color: #f7ece3; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; margin-top: 10px; }
+    input, textarea, select {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 14px;
+    }
+    textarea { min-height: 110px; font-family: monospace; }
+    button {
+      background: var(--accent); color: #fff; border: none; border-radius: 8px;
+      padding: 10px 16px; font-size: 14px; cursor: pointer; font-weight: 600;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.danger { background: var(--danger); }
+    button.ok { background: var(--ok); }
+    button.secondary { background: var(--card-light); border: 1px solid var(--border); }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .sub-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px; background: var(--card-light); border-radius: 10px; margin-bottom: 8px; cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .sub-item.active { border-color: var(--accent); }
+    .badge { padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+    .badge.ban { background: var(--danger); }
+    .badge.live { background: var(--ok); }
+    .flex { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .hidden { display: none !important; }
+    .cfg-row { display: grid; grid-template-columns: 1fr 200px auto; gap: 8px; margin-top: 8px; }
+    @media (max-width: 600px) { .cfg-row { grid-template-columns: 1fr; } }
+    .url-box { background: var(--bg); padding: 8px 12px; border-radius: 8px; font-size: 13px; word-break: break-all; border: 1px dashed var(--border); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Экран входа -->
+    <div id="loginView" class="card" style="max-width: 380px; margin: 80px auto;">
+      <h2>zero — Вход в панель</h2>
+      <label>Пароль</label>
+      <input type="password" id="pwdInput" placeholder="Введите пароль..." />
+      <div id="loginErr" style="color: #ff8a80; font-size: 13px; margin-top: 6px;"></div>
+      <button style="width:100%; margin-top: 14px;" onclick="login()">Войти</button>
+    </div>
+
+    <!-- Основная панель -->
+    <div id="appView" class="hidden">
+      <div class="flex" style="justify-content: space-between; margin-bottom: 14px;">
+        <h2>zero — Панель подписок</h2>
+        <div class="flex">
+          <button onclick="addSub()">+ Новая подписка</button>
+          <button class="secondary" onclick="logout()">Выйти</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Мои подписки</h3>
+        <div id="subList"></div>
+      </div>
+
+      <div id="editor" class="card hidden">
+        <div class="flex" style="justify-content: space-between;">
+          <h3>Редактирование подписки</h3>
+          <div class="flex">
+            <button id="banBtn" class="danger" onclick="toggleBan()">Забанить</button>
+            <button class="secondary" onclick="deleteSub()">Удалить</button>
+          </div>
+        </div>
+
+        <div class="url-box">
+          <strong>Ссылка для Happ / INCY (VLESS):</strong><br>
+          <span id="subUrlVless"></span><br><br>
+          <strong>Ссылка для Happ / INCY (JSON):</strong><br>
+          <span id="subUrlJson"></span>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Название подписки</label>
+            <input id="fName" />
+          </div>
+          <div>
+            <label>Срок (дата окончания)</label>
+            <input id="fExpire" type="date" />
+          </div>
+          <div>
+            <label>Дней (осталось / лимит)</label>
+            <input id="fDays" type="number" />
+          </div>
+          <div>
+            <label>Лимит трафика (ГБ)</label>
+            <input id="fLimit" type="number" />
+          </div>
+          <div>
+            <label>Использовано трафика (ГБ)</label>
+            <input id="fUsed" type="number" />
+          </div>
+          <div>
+            <label>Режим выдачи</label>
+            <select id="fMode">
+              <option value="vless">VLESS (по строкам)</option>
+              <option value="json">JSON (Happ / INCY)</option>
+            </select>
+          </div>
+        </div>
+
+        <label style="margin-top: 16px;">Кто подключился (TG юзернеймы, передаются через ?tg=@username):</label>
+        <input id="fTgUsers" placeholder="@user1, @user2" />
+
+        <hr style="border-color: var(--border); margin: 18px 0;" />
+
+        <h3>Добавить VLESS-конфиг (одна строка = один конфиг)</h3>
+        <div class="cfg-row">
+          <input id="newVless" placeholder="vless://..." />
+          <input id="newVlessName" placeholder="Название (необязательно)" />
+          <button onclick="addConfigLine()">Добавить</button>
+        </div>
+        <div id="configsContainer" style="margin-top: 12px;"></div>
+
+        <hr style="border-color: var(--border); margin: 18px 0;" />
+
+        <h3>JSON конфиг для Happ / INCY (проверяется на ошибки)</h3>
+        <textarea id="fJson" placeholder='{"outbounds": [...]}'></textarea>
+        <div id="jsonStatus" style="font-size: 13px; margin-top: 4px;"></div>
+
+        <div class="flex" style="margin-top: 18px;">
+          <button class="ok" onclick="saveAll()">Сохранить изменения</button>
+          <button class="secondary" onclick="validateJson()">Проверить JSON</button>
+          <button class="secondary" onclick="exportBackup()">Скачать VLESS/JSON</button>
+          <span id="saveMsg" style="font-size: 13px; color: #a5d6a7;"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PASS = 'zeroNEW';
+    let token = localStorage.getItem('zero_panel_token') || '';
+    let state = { subs: [] };
+    let activeId = null;
+    let useLocal = false;
+
+    if (token === 'zeroNEW_session_ok') initApp();
+
+    async function login() {
+      const password = document.getElementById('pwdInput').value;
+      try {
+        const r = await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password })
+        });
+        if (r.ok) {
+          const d = await r.json();
+          token = d.token;
+          localStorage.setItem('zero_panel_token', token);
+          return initApp();
+        }
+        if (r.status === 401) {
+          document.getElementById('loginErr').textContent = 'Неверный пароль';
+          return;
+        }
+      } catch (e) {}
+
+      // Фоллбек, если задеплоен только index.html без /api
+      if (password === PASS) {
+        useLocal = true;
+        token = 'zeroNEW_session_ok';
+        localStorage.setItem('zero_panel_token', token);
+        initApp();
+      } else {
+        document.getElementById('loginErr').textContent = 'Неверный пароль';
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('zero_panel_token');
+      location.reload();
+    }
+
+    async function initApp() {
+      try {
+        const r = await fetch('/api/data', { headers: { 'x-auth-token': token } });
+        if (r.ok) {
+          state = await r.json();
+          useLocal = false;
+        } else {
+          useLocal = true;
+          state = JSON.parse(localStorage.getItem('zero_panel_data') || '{"subs":[]}');
+        }
+      } catch (e) {
+        useLocal = true;
+        state = JSON.parse(localStorage.getItem('zero_panel_data') || '{"subs":[]}');
+      }
+      if (!state.subs) state.subs = [];
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      renderList();
+      if (state.subs.length) selectSub(state.subs[0].id);
+    }
+
+    function renderList() {
+      const el = document.getElementById('subList');
+      if (!state.subs.length) {
+        el.innerHTML = '<div style="color:var(--muted)">Пока нет подписок. Нажмите «+ Новая подписка».</div>';
+        return;
+      }
+      el.innerHTML = state.subs.map(s => `
+        <div class="sub-item ${s.id === activeId ? 'active' : ''}" onclick="selectSub('${s.id}')">
+          <div>
+            <strong>${s.name || 'zero'}</strong>
+            <div style="font-size:12px; color:var(--muted)">
+              Лимит: ${s.trafficLimitGb || 0} ГБ | Дней: ${s.days || 0} | TG: ${(s.connectedUsers || []).length}
+            </div>
+          </div>
+          <span class="badge ${s.banned ? 'ban' : 'live'}">${s.banned ? 'БАН' : 'АКТИВНА'}</span>
+        </div>
+      `).join('');
+    }
+
+    function addSub() {
+      const id = 'sub_' + Math.random().toString(36).slice(2, 9);
+      const sub = {
+        id,
+        name: 'zero',
+        expireDate: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
+        days: 30,
+        trafficLimitGb: 100,
+        trafficUsedGb: 0,
+        banned: false,
+        mode: 'vless',
+        connectedUsers: [],
+        configs: [],
+        jsonConfig: ''
+      };
+      state.subs.push(sub);
+      renderList();
+      selectSub(id);
+    }
+
+    function selectSub(id) {
+      activeId = id;
+      const s = state.subs.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById('editor').classList.remove('hidden');
+      const origin = location.origin;
+      document.getElementById('subUrlVless').textContent = `${origin}/sub/${s.id}`;
+      document.getElementById('subUrlJson').textContent = `${origin}/sub/${s.id}?format=json`;
+
+      document.getElementById('fName').value = s.name || '';
+      document.getElementById('fExpire').value = s.expireDate || '';
+      document.getElementById('fDays').value = s.days ?? 30;
+      document.getElementById('fLimit').value = s.trafficLimitGb ?? 100;
+      document.getElementById('fUsed').value = s.trafficUsedGb ?? 0;
+      document.getElementById('fMode').value = s.mode || 'vless';
+      document.getElementById('fTgUsers').value = (s.connectedUsers || []).join(', ');
+      document.getElementById('fJson').value = s.jsonConfig || '';
+
+      const banBtn = document.getElementById('banBtn');
+      banBtn.textContent = s.banned ? 'Разбанить' : 'Забанить';
+      banBtn.className = s.banned ? 'ok' : 'danger';
+
+      renderConfigs(s);
+      renderList();
+    }
+
+    function renderConfigs(s) {
+      const box = document.getElementById('configsContainer');
+      box.innerHTML = (s.configs || []).map((c, idx) => `
+        <div class="cfg-row">
+          <input value="${c.link.replace(/"/g, '&quot;')}" onchange="updateCfg(${idx}, 'link', this.value)" />
+          <input value="${(c.customName || '').replace(/"/g, '&quot;')}" placeholder="Без переименования" onchange="updateCfg(${idx}, 'customName', this.value)" />
+          <button class="danger" onclick="removeCfg(${idx})">Удалить</button>
+        </div>
+      `).join('');
+    }
+
+    function addConfigLine() {
+      const s = state.subs.find(x => x.id === activeId);
+      const link = document.getElementById('newVless').value.trim();
+      const customName = document.getElementById('newVlessName').value.trim();
+      if (!link) return;
+      s.configs = s.configs || [];
+      s.configs.push({ link, customName });
+      document.getElementById('newVless').value = '';
+      document.getElementById('newVlessName').value = '';
+      renderConfigs(s);
+    }
+
+    function updateCfg(idx, field, val) {
+      const s = state.subs.find(x => x.id === activeId);
+      if (s && s.configs[idx]) s.configs[idx][field] = val;
+    }
+
+    function removeCfg(idx) {
+      const s = state.subs.find(x => x.id === activeId);
+      s.configs.splice(idx, 1);
+      renderConfigs(s);
+    }
+
+    function toggleBan() {
+      const s = state.subs.find(x => x.id === activeId);
+      s.banned = !s.banned;
+      selectSub(activeId);
+      saveAll();
+    }
+
+    function deleteSub() {
+      if (!confirm('Удалить эту подписку?')) return;
+      state.subs = state.subs.filter(x => x.id !== activeId);
+      activeId = null;
+      document.getElementById('editor').classList.add('hidden');
+      renderList();
+      saveAll();
+    }
+
+    function validateJson() {
+      const raw = document.getElementById('fJson').value.trim();
+      const st = document.getElementById('jsonStatus');
+      if (!raw) {
+        st.style.color = 'var(--muted)';
+        st.textContent = 'Поле JSON пустое.';
+        return true;
+      }
+      try {
+        JSON.parse(raw);
+        st.style.color = '#a5d6a7';
+        st.textContent = 'JSON валиден — ошибок нет.';
+        return true;
+      } catch (e) {
+        st.style.color = '#ff8a80';
+        st.textContent = 'Ошибка в JSON: ' + e.message;
+        return false;
+      }
+    }
+
+    function exportBackup() {
+      const s = state.subs.find(x => x.id === activeId);
+      if (!s) return;
+      let content = '';
+      if (s.banned) {
+        content = 'vless://00000000-0000-0000-0000-000000000000@127.0.0.1:443?encryption=none&security=none#' + encodeURIComponent('ты забанен');
+      } else if (s.mode === 'json' && s.jsonConfig.trim()) {
+        content = s.jsonConfig.trim();
+      } else {
+        content = (s.configs || []).map(c => {
+          let link = c.link.trim();
+          if (c.customName && c.customName.trim()) link = link.split('#')[0] + '#' + encodeURIComponent(c.customName.trim());
+          return link;
+        }).filter(Boolean).join('\n');
+      }
+      navigator.clipboard.writeText(content).then(() => {
+        const msg = document.getElementById('saveMsg');
+        msg.textContent = 'Скопировано в буфер обмена!';
+        setTimeout(() => (msg.textContent = ''), 2500);
+      });
+    }
+
+    async function saveAll() {
+      if (activeId) {
+        const s = state.subs.find(x => x.id === activeId);
+        if (s) {
+          s.name = document.getElementById('fName').value;
+          s.expireDate = document.getElementById('fExpire').value;
+          s.days = Number(document.getElementById('fDays').value || 0);
+          s.trafficLimitGb = Number(document.getElementById('fLimit').value || 0);
+          s.trafficUsedGb = Number(document.getElementById('fUsed').value || 0);
+          s.mode = document.getElementById('fMode').value;
+          s.connectedUsers = document.getElementById('fTgUsers').value.split(',').map(x => x.trim()).filter(Boolean);
+          s.jsonConfig = document.getElementById('fJson').value;
+        }
+      }
+      if (!validateJson()) return;
+
+      const msg = document.getElementById('saveMsg');
+      if (useLocal) {
+        localStorage.setItem('zero_panel_data', JSON.stringify(state));
+        msg.textContent = 'Сохранено локально!';
+        renderList();
+        setTimeout(() => (msg.textContent = ''), 2500);
+        return;
+      }
+
+      const r = await fetch('/api/data', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-auth-token': token },
+        body: JSON.stringify(state)
+      });
+      if (r.ok) {
+        msg.textContent = 'Сохранено на сервере!';
+        renderList();
+        setTimeout(() => (msg.textContent = ''), 2500);
+      } else {
+        msg.textContent = 'Ошибка сохранения';
+      }
+    }
+  </script>
+</body>
+</html>
