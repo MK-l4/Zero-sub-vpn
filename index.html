@@ -285,17 +285,17 @@
         <div class="url-box">
           <div class="url-line">
             <div>
-              <strong style="color:#fff;">Ссылка VLESS (Happ / INCY):</strong><br />
+              <strong style="color:#fff;">Ссылка подписки (VLESS / Happ / INCY):</strong><br />
               <span id="subUrlVless" class="url-text"></span>
             </div>
-            <button type="button" class="secondary small" onclick="copyText(document.getElementById('subUrlVless').textContent, 'Ссылка VLESS скопирована!')">Копировать</button>
+            <button type="button" class="secondary small" onclick="copyText(document.getElementById('subUrlVless').textContent, 'Ссылка скопирована!')">Копировать</button>
           </div>
           <div class="url-line">
             <div>
-              <strong style="color:#fff;">Ссылка JSON (Happ / INCY):</strong><br />
+              <strong style="color:#fff;">Ссылка подписки (JSON):</strong><br />
               <span id="subUrlJson" class="url-text"></span>
             </div>
-            <button type="button" class="secondary small" onclick="copyText(document.getElementById('subUrlJson').textContent, 'Ссылка JSON скопирована!')">Копировать</button>
+            <button type="button" class="secondary small" onclick="copyText(document.getElementById('subUrlJson').textContent, 'JSON-ссылка скопирована!')">Копировать</button>
           </div>
         </div>
 
@@ -303,10 +303,6 @@
           <div>
             <label>Название подписки</label>
             <input id="fName" />
-          </div>
-          <div>
-            <label>Ключ (токен) для ?key=</label>
-            <input id="fKey" placeholder="Авто-ключ" oninput="refreshUrls()" />
           </div>
           <div>
             <label>Срок (дата окончания)</label>
@@ -376,20 +372,16 @@
 
   <script>
     const PASS = 'zeroNEW';
-    const BASE_SUB_URL = 'https://zero-sub-vpn-f7zn.vercel.app/api/sub';
+    const FIXED_KEY = 'bunker2026';
+    const SUB_URL = `https://zero-sub-vpn-f7zn.vercel.app/api/sub?key=${FIXED_KEY}`;
+    const SUB_JSON_URL = `${SUB_URL}&format=json`;
+
     let token = localStorage.getItem('zero_panel_token') || '';
     let state = { subs: [] };
     let activeId = null;
     let useLocal = false;
 
     if (token === 'zeroNEW_session_ok') initApp();
-
-    function genKey() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
-      let out = 'zero_';
-      for (let i = 0; i < 12; i++) out += chars[Math.floor(Math.random() * chars.length)];
-      return out;
-    }
 
     function normalizeConfigKey(link) {
       return (link || '').trim().split('#')[0].trim();
@@ -456,7 +448,7 @@
         state = JSON.parse(localStorage.getItem('zero_panel_data') || '{"subs":[]}');
       }
       if (!state.subs) state.subs = [];
-      state.subs.forEach(s => { if (!s.key) s.key = genKey(); });
+      state.subs.forEach(s => { s.key = FIXED_KEY; });
       document.getElementById('loginView').classList.add('hidden');
       document.getElementById('appView').classList.remove('hidden');
       renderList();
@@ -486,7 +478,7 @@
       const id = 'sub_' + Math.random().toString(36).slice(2, 9);
       const sub = {
         id,
-        key: genKey(),
+        key: FIXED_KEY,
         name: 'zero',
         expireDate: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
         days: 30,
@@ -505,21 +497,17 @@
       selectSub(id);
     }
 
-    function refreshUrls() {
-      const key = (document.getElementById('fKey').value || '').trim() || 'zero_key';
-      document.getElementById('subUrlVless').textContent = `${BASE_SUB_URL}?key=${encodeURIComponent(key)}`;
-      document.getElementById('subUrlJson').textContent = `${BASE_SUB_URL}?key=${encodeURIComponent(key)}&format=json`;
-    }
-
     function selectSub(id) {
       activeId = id;
       const s = state.subs.find(x => x.id === id);
       if (!s) return;
-      if (!s.key) s.key = genKey();
+      s.key = FIXED_KEY;
       document.getElementById('editor').classList.remove('hidden');
 
+      document.getElementById('subUrlVless').textContent = SUB_URL;
+      document.getElementById('subUrlJson').textContent = SUB_JSON_URL;
+
       document.getElementById('fName').value = s.name || '';
-      document.getElementById('fKey').value = s.key;
       document.getElementById('fExpire').value = s.expireDate || '';
       document.getElementById('fDays').value = s.days ?? 30;
       document.getElementById('fMaxDevices').value = s.maxDevices ?? 10000;
@@ -530,8 +518,6 @@
       document.getElementById('fTgUsers').value = (s.connectedUsers || []).join(', ');
       document.getElementById('fJson').value = s.jsonConfig || '';
       document.getElementById('cfgMsg').textContent = '';
-
-      refreshUrls();
 
       const banBtn = document.getElementById('banBtn');
       banBtn.textContent = s.banned ? 'Разбанить' : 'Забанить';
@@ -677,20 +663,14 @@
     }
 
     async function clearDevices() {
-      const s = state.subs.find(x => x.id === activeId);
-      if (!s) return;
-      const key = (document.getElementById('fKey').value || s.key || '').trim();
-      if (!key) return;
-
       if (useLocal) {
         showToast('Локальный режим: Redis не подключён', 'warn');
         return;
       }
-
       const r = await fetch('/api/devices', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-auth-token': token },
-        body: JSON.stringify({ key })
+        body: JSON.stringify({ key: FIXED_KEY })
       });
       if (r.ok) {
         showToast('Привязанные устройства очищены!');
@@ -721,8 +701,8 @@
       if (activeId) {
         const s = state.subs.find(x => x.id === activeId);
         if (s) {
+          s.key = FIXED_KEY;
           s.name = document.getElementById('fName').value;
-          s.key = (document.getElementById('fKey').value || '').trim() || s.key || genKey();
           s.expireDate = document.getElementById('fExpire').value;
           s.days = Number(document.getElementById('fDays').value || 0);
           s.maxDevices = Math.max(0, Number(document.getElementById('fMaxDevices').value ?? 10000));
@@ -741,7 +721,6 @@
             return true;
           });
           renderConfigs(s);
-          refreshUrls();
         }
       }
       if (!validateJson()) return;
