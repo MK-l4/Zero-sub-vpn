@@ -9,10 +9,8 @@
       --bg-deep: #120c09;
       --bg-mid: #1c130e;
       --glass: rgba(38, 25, 19, 0.72);
-      --glass-strong: rgba(48, 32, 24, 0.85);
       --border: rgba(212, 155, 106, 0.22);
       --border-bright: rgba(235, 180, 126, 0.48);
-      --accent: #c47d43;
       --accent-glow: rgba(212, 140, 77, 0.35);
       --accent-grad: linear-gradient(135deg, #d69358 0%, #a45e2a 100%);
       --accent-grad-hover: linear-gradient(135deg, #e5a56d 0%, #ba6e35 100%);
@@ -41,10 +39,7 @@
       padding: 18px 14px 48px;
     }
 
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
-    }
+    .container { max-width: 960px; margin: 0 auto; }
 
     .card {
       position: relative;
@@ -126,7 +121,7 @@
     }
 
     textarea {
-      min-height: 120px;
+      min-height: 110px;
       font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 13px;
       line-height: 1.45;
@@ -144,7 +139,7 @@
       font-weight: 700;
       letter-spacing: 0.2px;
       box-shadow: 0 6px 18px rgba(164, 94, 42, 0.28), inset 0 1px 0 rgba(255, 236, 214, 0.35);
-      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
       overflow: hidden;
     }
 
@@ -165,34 +160,13 @@
     }
     button:active { transform: translateY(0); }
 
-    button.danger {
-      background: var(--danger);
-      box-shadow: 0 6px 16px rgba(168, 60, 50, 0.3);
-    }
-    button.ok {
-      background: var(--ok);
-      box-shadow: 0 6px 16px rgba(94, 140, 79, 0.3);
-    }
-    button.secondary {
-      background: rgba(58, 39, 29, 0.78);
-      border: 1px solid var(--border);
-      box-shadow: none;
-    }
-    button.secondary:hover {
-      background: rgba(78, 53, 39, 0.9);
-      border-color: var(--border-bright);
-    }
-    button.small {
-      padding: 6px 11px;
-      font-size: 12px;
-      border-radius: 8px;
-    }
+    button.danger { background: var(--danger); box-shadow: 0 6px 16px rgba(168, 60, 50, 0.3); }
+    button.ok { background: var(--ok); box-shadow: 0 6px 16px rgba(94, 140, 79, 0.3); }
+    button.secondary { background: rgba(58, 39, 29, 0.78); border: 1px solid var(--border); box-shadow: none; }
+    button.secondary:hover { background: rgba(78, 53, 39, 0.9); border-color: var(--border-bright); }
+    button.small { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
 
-    .row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-      gap: 12px;
-    }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
 
     .sub-item {
       display: flex;
@@ -208,40 +182,22 @@
       transition: all 0.2s ease;
     }
 
-    .sub-item:hover {
-      background: rgba(45, 30, 22, 0.78);
-      border-color: var(--border);
-    }
-
+    .sub-item:hover { background: rgba(45, 30, 22, 0.78); border-color: var(--border); }
     .sub-item.active {
       background: linear-gradient(135deg, rgba(196, 125, 67, 0.22), rgba(45, 30, 22, 0.85));
       border-color: var(--border-bright);
       box-shadow: 0 0 20px rgba(196, 125, 67, 0.18);
     }
 
-    .badge {
-      padding: 4px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-    }
+    .badge { padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; }
     .badge.ban { background: var(--danger); color: #fff; }
     .badge.live { background: var(--ok); color: #fff; }
 
     .flex { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .hidden { display: none !important; }
 
-    .cfg-row {
-      display: grid;
-      grid-template-columns: 1fr 200px auto;
-      gap: 8px;
-      margin-top: 8px;
-      align-items: center;
-    }
-    @media (max-width: 640px) {
-      .cfg-row { grid-template-columns: 1fr; }
-    }
+    .cfg-row { display: grid; grid-template-columns: 1fr 200px auto; gap: 8px; margin-top: 8px; align-items: center; }
+    @media (max-width: 640px) { .cfg-row { grid-template-columns: 1fr; } }
 
     .url-box {
       background: rgba(14, 9, 6, 0.78);
@@ -262,17 +218,8 @@
       flex-wrap: wrap;
     }
 
-    .url-line + .url-line {
-      border-top: 1px solid rgba(212, 155, 106, 0.12);
-      margin-top: 6px;
-      padding-top: 10px;
-    }
-
-    .url-text {
-      color: #f3c89e;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12.5px;
-    }
+    .url-line + .url-line { border-top: 1px solid rgba(212, 155, 106, 0.12); margin-top: 6px; padding-top: 10px; }
+    .url-text { color: #f3c89e; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
 
     hr.sep {
       border: none;
@@ -281,22 +228,10 @@
       margin: 20px 0;
     }
 
-    .hint {
-      font-size: 12.5px;
-      color: var(--muted);
-      margin-top: 6px;
-    }
-
-    .login-wrap {
-      max-width: 400px;
-      margin: 12vh auto 0;
-    }
-
-    .toast {
-      font-size: 13px;
-      font-weight: 600;
-      color: #a9e396;
-    }
+    .hint { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+    code { background: rgba(212, 155, 106, 0.14); padding: 1px 5px; border-radius: 4px; color: #f3c89e; }
+    .login-wrap { max-width: 400px; margin: 12vh auto 0; }
+    .toast { font-size: 13px; font-weight: 600; color: #a9e396; }
     .toast.warn { color: #ffcc80; }
     .toast.err { color: #ff8a80; }
   </style>
@@ -378,6 +313,10 @@
             <input id="fDays" type="number" />
           </div>
           <div>
+            <label>Лимит устройств</label>
+            <input id="fMaxDevices" type="number" min="0" placeholder="10000" />
+          </div>
+          <div>
             <label>Лимит трафика (ГБ)</label>
             <input id="fLimit" type="number" />
           </div>
@@ -393,6 +332,10 @@
             </select>
           </div>
         </div>
+
+        <label style="margin-top: 14px;">Описание / баннер подписки (в Happ / INCY)</label>
+        <textarea id="fDesc" style="min-height: 76px; font-family: inherit;" placeholder="{name} ⚡️&#10;💬 КАНАЛ - {channel}&#10;Лимит: {used}/{max}"></textarea>
+        <div class="hint">Подстановки: <code>{name}</code>, <code>{max}</code>, <code>{used}</code>, <code>{channel}</code></div>
 
         <label style="margin-top: 14px;">Кто подключился (TG юзернеймы, через запятую)</label>
         <input id="fTgUsers" placeholder="@user1, @user2" />
@@ -524,7 +467,7 @@
           <div>
             <strong>${s.name || 'zero'}</strong>
             <div class="hint" style="margin-top:2px;">
-              Конфигов: ${(s.configs || []).length} · Лимит: ${s.trafficLimitGb || 0} ГБ · Дней: ${s.days || 0} · TG: ${(s.connectedUsers || []).length}
+              Конфигов: ${(s.configs || []).length} · Устройств: макс ${s.maxDevices ?? 10000} · Лимит: ${s.trafficLimitGb || 0} ГБ · Дней: ${s.days || 0} · TG: ${(s.connectedUsers || []).length}
             </div>
           </div>
           <span class="badge ${s.banned ? 'ban' : 'live'}">${s.banned ? 'БАН' : 'АКТИВНА'}</span>
@@ -540,6 +483,8 @@
         name: 'zero',
         expireDate: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
         days: 30,
+        maxDevices: 10000,
+        description: '{name} ⚡️\n💬 КАНАЛ - {channel}\n🔄 ОБНОВИТЕ ПОДПИСКУ ЕСЛИ НЕ РАБОТАЕТ',
         trafficLimitGb: 100,
         trafficUsedGb: 0,
         banned: false,
@@ -570,6 +515,8 @@
       document.getElementById('fKey').value = s.key;
       document.getElementById('fExpire').value = s.expireDate || '';
       document.getElementById('fDays').value = s.days ?? 30;
+      document.getElementById('fMaxDevices').value = s.maxDevices ?? 10000;
+      document.getElementById('fDesc').value = s.description || '';
       document.getElementById('fLimit').value = s.trafficLimitGb ?? 100;
       document.getElementById('fUsed').value = s.trafficUsedGb ?? 0;
       document.getElementById('fMode').value = s.mode || 'vless';
@@ -730,13 +677,14 @@
           s.key = (document.getElementById('fKey').value || '').trim() || s.key || genKey();
           s.expireDate = document.getElementById('fExpire').value;
           s.days = Number(document.getElementById('fDays').value || 0);
+          s.maxDevices = Math.max(0, Number(document.getElementById('fMaxDevices').value ?? 10000));
+          s.description = document.getElementById('fDesc').value.trim();
           s.trafficLimitGb = Number(document.getElementById('fLimit').value || 0);
           s.trafficUsedGb = Number(document.getElementById('fUsed').value || 0);
           s.mode = document.getElementById('fMode').value;
           s.connectedUsers = document.getElementById('fTgUsers').value.split(',').map(x => x.trim()).filter(Boolean);
           s.jsonConfig = document.getElementById('fJson').value;
 
-          // Дополнительная очистка дубликатов перед сохранением
           const seen = new Set();
           s.configs = (s.configs || []).filter(c => {
             const k = normalizeConfigKey(c.link);
