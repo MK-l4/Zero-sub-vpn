@@ -361,6 +361,9 @@
           <button class="ok" onclick="saveAll()">Сохранить изменения</button>
           <button class="secondary" onclick="validateJson()">Проверить JSON</button>
           <button class="secondary" onclick="exportBackup()">Скопировать конфиги</button>
+          <button class="secondary" onclick="clearDevices()">Очистить устройства</button>
+          <button class="secondary" onclick="clearTgUsers()">Очистить TG</button>
+          <button class="secondary" onclick="clearConfigs()">Очистить конфиги</button>
           <span id="saveMsg" class="toast"></span>
         </div>
       </div>
@@ -669,6 +672,47 @@
       copyText(content, 'Конфиги скопированы в буфер обмена!');
     }
 
+    async function clearDevices() {
+      const s = state.subs.find(x => x.id === activeId);
+      if (!s) return;
+      const key = (document.getElementById('fKey').value || s.key || '').trim();
+      if (!key) return;
+
+      if (useLocal) {
+        showToast('Локальный режим: Redis не подключён', 'warn');
+        return;
+      }
+
+      const r = await fetch('/api/devices', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-auth-token': token },
+        body: JSON.stringify({ key })
+      });
+      if (r.ok) {
+        showToast('Привязанные устройства очищены!');
+      } else {
+        showToast('Не удалось очистить устройства', 'err');
+      }
+    }
+
+    function clearTgUsers() {
+      const s = state.subs.find(x => x.id === activeId);
+      if (!s) return;
+      s.connectedUsers = [];
+      document.getElementById('fTgUsers').value = '';
+      saveAll();
+    }
+
+    function clearConfigs() {
+      const s = state.subs.find(x => x.id === activeId);
+      if (!s) return;
+      s.configs = [];
+      document.getElementById('cfgMsg').textContent = 'Список конфигов очищен.';
+      renderConfigs(s);
+      renderList();
+      saveAll();
+    }
+
     async function saveAll() {
       if (activeId) {
         const s = state.subs.find(x => x.id === activeId);
@@ -682,41 +726,4 @@
           s.trafficLimitGb = Number(document.getElementById('fLimit').value || 0);
           s.trafficUsedGb = Number(document.getElementById('fUsed').value || 0);
           s.mode = document.getElementById('fMode').value;
-          s.connectedUsers = document.getElementById('fTgUsers').value.split(',').map(x => x.trim()).filter(Boolean);
-          s.jsonConfig = document.getElementById('fJson').value;
-
-          const seen = new Set();
-          s.configs = (s.configs || []).filter(c => {
-            const k = normalizeConfigKey(c.link);
-            if (!k || seen.has(k)) return false;
-            seen.add(k);
-            return true;
-          });
-          renderConfigs(s);
-          refreshUrls();
-        }
-      }
-      if (!validateJson()) return;
-
-      if (useLocal) {
-        localStorage.setItem('zero_panel_data', JSON.stringify(state));
-        showToast('Сохранено локально!');
-        renderList();
-        return;
-      }
-
-      const r = await fetch('/api/data', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-auth-token': token },
-        body: JSON.stringify(state)
-      });
-      if (r.ok) {
-        showToast('Сохранено на сервере!');
-        renderList();
-      } else {
-        showToast('Ошибка сохранения', 'err');
-      }
-    }
-  </script>
-</body>
-</html>
+          s.connectedUsers = document.getElementById('fTgUsers').value.split(',').map
