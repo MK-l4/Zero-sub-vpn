@@ -1,749 +1,363 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>zero — Управление подписками</title>
-  <style>
-    :root {
-      --bg-deep: #120c09;
-      --bg-mid: #1c130e;
-      --glass: rgba(38, 25, 19, 0.78);
-      --border: rgba(212, 155, 106, 0.22);
-      --border-bright: rgba(235, 180, 126, 0.48);
-      --accent-glow: rgba(212, 140, 77, 0.35);
-      --accent-grad: linear-gradient(135deg, #d69358 0%, #a45e2a 100%);
-      --accent-grad-hover: linear-gradient(135deg, #e5a56d 0%, #ba6e35 100%);
-      --text: #faf1e8;
-      --muted: #bfa38e;
-      --danger: linear-gradient(135deg, #c94b3f 0%, #8f2d24 100%);
-      --ok: linear-gradient(135deg, #6da356 0%, #487536 100%);
-      --shine: linear-gradient(120deg, transparent 20%, rgba(255, 224, 190, 0.16) 50%, transparent 80%);
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZERO VPN — Бесплатный ВПН</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключение современного шрифта -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Базовые настройки и шрифты */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #05050a;
+            color: #ffffff;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
 
-    * {
-      box-sizing: border-box;
-      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    }
+        .font-cyber {
+            font-family: 'Orbitron', sans-serif;
+        }
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background:
-        radial-gradient(circle at 15% 12%, rgba(196, 125, 67, 0.22), transparent 38%),
-        radial-gradient(circle at 85% 82%, rgba(145, 82, 38, 0.2), transparent 42%),
-        radial-gradient(circle at 50% 40%, rgba(84, 49, 28, 0.35), transparent 60%),
-        linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-mid) 55%, #0e0906 100%);
-      background-attachment: scroll;
-      color: var(--text);
-      padding: 18px 14px 48px;
-      -webkit-text-size-adjust: 100%;
-    }
+        /* Тонкая неоновая сетка на фоне */
+        .cyber-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(to right, rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(168, 85, 247, 0.04) 1px, transparent 1px);
+            background-size: 45px 45px;
+            mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
+            -webkit-mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
+            z-index: 1;
+            pointer-events: none;
+        }
 
-    button, .sub-item, input, select, textarea {
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-    }
+        /* Анимированные градиентные пятна (свечение на фоне) */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(110px);
+            opacity: 0.45;
+            z-index: 0;
+            pointer-events: none;
+            animation: floatOrb 14s ease-in-out infinite alternate;
+        }
 
-    .container { max-width: 960px; margin: 0 auto; }
+        .orb-cyan {
+            width: 45vw;
+            height: 45vw;
+            max-width: 550px;
+            max-height: 550px;
+            background: radial-gradient(circle, #00f0ff, transparent 70%);
+            top: -10%;
+            left: -10%;
+        }
 
-    .card {
-      position: relative;
-      background: var(--glass);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px;
-      margin-bottom: 18px;
-      box-shadow:
-        0 18px 40px rgba(0, 0, 0, 0.45),
-        inset 0 1px 0 rgba(255, 225, 196, 0.14);
-      overflow: hidden;
-    }
+        .orb-purple {
+            width: 50vw;
+            height: 50vw;
+            max-width: 600px;
+            max-height: 600px;
+            background: radial-gradient(circle, #9333ea, transparent 70%);
+            bottom: -15%;
+            right: -10%;
+            animation-delay: -5s;
+        }
 
-    .card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: -40%;
-      width: 60%;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(255, 215, 175, 0.55), transparent);
-      pointer-events: none;
-    }
+        .orb-blue {
+            width: 30vw;
+            height: 30vw;
+            max-width: 380px;
+            max-height: 380px;
+            background: radial-gradient(circle, #2563eb, transparent 70%);
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0.25;
+            animation: pulseCenter 10s ease-in-out infinite alternate;
+        }
 
-    h1, h2, h3 {
-      margin: 0 0 10px;
-      letter-spacing: 0.2px;
-      background: linear-gradient(180deg, #fff5eb 0%, #e0b892 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(40px, 30px) scale(1.12); }
+        }
 
-    .brand-title {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 24px;
-      font-weight: 800;
-    }
+        @keyframes pulseCenter {
+            0% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.2; }
+            100% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.35; }
+        }
 
-    .brand-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: var(--accent-grad);
-      box-shadow: 0 0 14px var(--accent-glow), 0 0 4px #ffe0bd;
-    }
+        /* Карточка с эффектом матового стекла (Glassmorphism) */
+        .glass-card {
+            background: rgba(12, 14, 26, 0.65);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.8),
+                inset 0 1px 0 rgba(255, 255, 255, 0.12),
+                0 0 40px rgba(0, 240, 255, 0.08);
+            animation: fadeInCard 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
 
-    label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--muted);
-      margin-bottom: 5px;
-      margin-top: 12px;
-    }
+        @keyframes fadeInCard {
+            from {
+                opacity: 0;
+                transform: translateY(24px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
 
-    input, textarea, select {
-      width: 100%;
-      background: rgba(15, 9, 6, 0.72);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      font-size: 15px;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
-    }
+        /* Неоновое пульсирующее свечение заголовка ZERO VPN */
+        .neon-title {
+            text-shadow:
+                0 0 10px rgba(0, 240, 255, 0.85),
+                0 0 25px rgba(0, 240, 255, 0.55),
+                0 0 50px rgba(168, 85, 247, 0.45);
+            animation: glowPulse 3.5s ease-in-out infinite alternate;
+        }
 
-    input:focus, textarea:focus, select:focus {
-      border-color: var(--border-bright);
-      background: rgba(20, 12, 8, 0.88);
-      box-shadow: 0 0 0 3px rgba(212, 140, 77, 0.18);
-    }
+        @keyframes glowPulse {
+            0% {
+                text-shadow:
+                    0 0 8px rgba(0, 240, 255, 0.7),
+                    0 0 20px rgba(0, 240, 255, 0.45),
+                    0 0 40px rgba(168, 85, 247, 0.35);
+            }
+            100% {
+                text-shadow:
+                    0 0 14px rgba(0, 240, 255, 1),
+                    0 0 32px rgba(0, 240, 255, 0.75),
+                    0 0 65px rgba(168, 85, 247, 0.7);
+            }
+        }
 
-    textarea {
-      min-height: 110px;
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 13px;
-      line-height: 1.45;
-    }
+        /* Светящаяся SVG-молния */
+        .lightning-svg {
+            filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.9)) drop-shadow(0 0 18px rgba(0, 240, 255, 0.6));
+            animation: zapPulse 2s ease-in-out infinite;
+        }
 
-    button {
-      position: relative;
-      background: var(--accent-grad);
-      color: #fffaf5;
-      border: 1px solid rgba(255, 224, 190, 0.24);
-      border-radius: 10px;
-      padding: 12px 16px;
-      font-size: 14px;
-      cursor: pointer;
-      font-weight: 700;
-      letter-spacing: 0.2px;
-      box-shadow: 0 6px 18px rgba(164, 94, 42, 0.28), inset 0 1px 0 rgba(255, 236, 214, 0.35);
-      transition: transform 0.12s ease, box-shadow 0.2s ease;
-      overflow: hidden;
-      user-select: none;
-      -webkit-user-select: none;
-    }
+        @keyframes zapPulse {
+            0%, 100% {
+                transform: scale(1) rotate(0deg);
+                filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.85)) drop-shadow(0 0 14px rgba(0, 240, 255, 0.5));
+            }
+            50% {
+                transform: scale(1.15) rotate(-4deg);
+                filter: drop-shadow(0 0 12px rgba(250, 204, 21, 1)) drop-shadow(0 0 24px rgba(0, 240, 255, 0.85));
+            }
+        }
 
-    button::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: var(--shine);
-      transform: translateX(-120%);
-      transition: transform 0.55s ease;
-      pointer-events: none;
-    }
+        /* Стили кнопки копирования */
+        .btn-copy {
+            background: linear-gradient(135deg, #00d4ff 0%, #7c3aed 100%);
+            box-shadow: 0 0 22px rgba(0, 212, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
 
-    button:hover::after { transform: translateX(120%); }
-    button:active { transform: scale(0.97); }
+        .btn-copy:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 32px rgba(0, 212, 255, 0.6), 0 0 20px rgba(124, 58, 237, 0.5);
+        }
 
-    button.danger { background: var(--danger); box-shadow: 0 6px 16px rgba(168, 60, 50, 0.3); }
-    button.ok { background: var(--ok); box-shadow: 0 6px 16px rgba(94, 140, 79, 0.3); }
-    button.secondary { background: rgba(58, 39, 29, 0.85); border: 1px solid var(--border); box-shadow: none; }
-    button.small { padding: 8px 12px; font-size: 12.5px; border-radius: 8px; }
+        .btn-copy:active {
+            transform: translateY(0) scale(0.98);
+        }
 
-    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
+        /* Состояние кнопки после копирования */
+        .btn-copy.copied {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 0 28px rgba(16, 185, 129, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        }
 
-    .sub-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 14px;
-      background: rgba(24, 15, 11, 0.65);
-      border-radius: 12px;
-      margin-bottom: 9px;
-      cursor: pointer;
-      border: 1px solid rgba(212, 155, 106, 0.12);
-      transition: all 0.2s ease;
-      user-select: none;
-      -webkit-user-select: none;
-    }
+        /* Уведомление (Toast) */
+        .toast-notification {
+            transform: translate(-50%, 20px);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
 
-    .sub-item.active {
-      background: linear-gradient(135deg, rgba(196, 125, 67, 0.24), rgba(45, 30, 22, 0.88));
-      border-color: var(--border-bright);
-      box-shadow: 0 0 20px rgba(196, 125, 67, 0.18);
-    }
-
-    .badge { padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; }
-    .badge.ban { background: var(--danger); color: #fff; }
-    .badge.live { background: var(--ok); color: #fff; }
-
-    .flex { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .hidden { display: none !important; }
-
-    .cfg-row { display: grid; grid-template-columns: 1fr 200px auto; gap: 8px; margin-top: 8px; align-items: center; }
-    @media (max-width: 640px) { .cfg-row { grid-template-columns: 1fr; } }
-
-    .url-box {
-      background: rgba(14, 9, 6, 0.8);
-      padding: 13px 14px;
-      border-radius: 12px;
-      font-size: 13px;
-      word-break: break-all;
-      border: 1px dashed rgba(212, 155, 106, 0.36);
-      margin-top: 10px;
-    }
-
-    .url-line {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 6px 0;
-      flex-wrap: wrap;
-    }
-
-    .url-line + .url-line { border-top: 1px solid rgba(212, 155, 106, 0.12); margin-top: 6px; padding-top: 10px; }
-    .url-text { color: #f3c89e; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
-
-    hr.sep {
-      border: none;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--border-bright), transparent);
-      margin: 20px 0;
-    }
-
-    .hint { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
-    code { background: rgba(212, 155, 106, 0.14); padding: 1px 5px; border-radius: 4px; color: #f3c89e; }
-    .login-wrap { max-width: 400px; margin: 12vh auto 0; }
-    .toast { font-size: 13px; font-weight: 600; color: #a9e396; }
-    .toast.warn { color: #ffcc80; }
-    .toast.err { color: #ff8a80; }
-  </style>
+        .toast-notification.show {
+            transform: translate(-50%, 0);
+            opacity: 1;
+        }
+    </style>
 </head>
-<body>
-  <div class="container">
-    <!-- Экран входа -->
-    <div id="loginView" class="card login-wrap">
-      <div class="brand-title" style="margin-bottom: 6px;">
-        <span class="brand-dot"></span>
-        <span>zero</span>
-      </div>
-      <div class="hint" style="margin-bottom: 14px;">Панель управления VPN-подписками</div>
-      <label for="pwdInput">Пароль</label>
-      <input type="password" id="pwdInput" placeholder="Введите пароль..." onkeydown="if(event.key==='Enter') login()" />
-      <div id="loginErr" class="toast err" style="margin-top: 8px;"></div>
-      <button type="button" style="width:100%; margin-top: 16px;" onclick="login()">Войти в панель</button>
+<body class="min-h-screen w-full flex items-center justify-center p-4 sm:p-6 relative">
+
+    <!-- Фоновые анимированные пятна свечения -->
+    <div class="orb orb-cyan"></div>
+    <div class="orb orb-purple"></div>
+    <div class="orb orb-blue"></div>
+
+    <!-- Киберпанк сетка -->
+    <div class="cyber-grid"></div>
+
+    <!-- Основная карточка по центру -->
+    <main class="glass-card relative z-10 w-full max-w-md rounded-3xl p-7 sm:p-10 text-center flex flex-col items-center">
+        
+        <!-- Индикатор статуса -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 mb-7">
+            <span class="relative flex h-2.5 w-2.5">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+            </span>
+            <span class="text-xs font-medium tracking-wider text-emerald-300 uppercase">Серверы онлайн</span>
+        </div>
+
+        <!-- Главный заголовок ZERO VPN -->
+        <h1 class="font-cyber neon-title text-4xl sm:text-5xl font-black tracking-widest bg-clip-text text-transparent bg-gradient-to-r from-cyan-300 via-white to-purple-300 mb-3 select-none">
+            ZERO VPN
+        </h1>
+
+        <!-- Подзаголовок + светящаяся SVG молния -->
+        <div class="flex items-center justify-center gap-2 text-lg sm:text-xl font-medium text-slate-200 mb-8">
+            <span class="tracking-wide text-cyan-100/90">Бесплатный впн</span>
+            <!-- Светящаяся SVG иконка молнии -->
+            <svg class="lightning-svg w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Молния">
+                <defs>
+                    <linearGradient id="boltGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#fef08a" />
+                        <stop offset="50%" stop-color="#facc15" />
+                        <stop offset="100%" stop-color="#00f0ff" />
+                    </linearGradient>
+                </defs>
+                <path d="M13 2L4.09 12.63C3.74 13.05 3.57 13.26 3.55 13.44C3.53 13.6 3.59 13.76 3.71 13.86C3.85 13.98 4.12 13.98 4.66 13.98H12L11 22L19.91 11.37C20.26 10.95 20.43 10.74 20.45 10.56C20.47 10.4 20.41 10.24 20.29 10.14C20.15 10.02 19.88 10.02 19.34 10.02H12L13 2Z" fill="url(#boltGrad)" stroke="#ffffff" stroke-width="0.6" stroke-linejoin="round"/>
+            </svg>
+        </div>
+
+        <!-- Поле отображения ссылки подписки -->
+        <div class="w-full mb-5">
+            <label for="subLink" class="block text-left text-xs font-medium text-slate-400 uppercase tracking-wider mb-2 pl-1">
+                Ключ подписки
+            </label>
+            <div class="relative flex items-center w-full rounded-2xl bg-black/45 border border-cyan-400/25 px-4 py-3.5 transition-colors hover:border-cyan-400/50">
+                <input 
+                    id="subLink" 
+                    type="text" 
+                    readonly 
+                    value="https://zero-sub-vpn-f7zn.vercel.app/api/sub?key=bunker2026"
+                    class="w-full bg-transparent text-xs sm:text-sm text-cyan-200/90 font-mono outline-none select-all truncate pr-2 cursor-text"
+                />
+            </div>
+        </div>
+
+        <!-- Кнопка «Скопировать» -->
+        <button 
+            id="copyBtn" 
+            type="button"
+            onclick="copySubscriptionLink()"
+            class="btn-copy w-full py-4 px-6 rounded-2xl font-semibold text-base sm:text-lg text-white flex items-center justify-center gap-2.5 cursor-pointer select-none"
+        >
+            <!-- Иконка копирования (меняется на галочку после нажатия) -->
+            <svg id="btnIcon" class="w-5 h-5 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span id="btnText">Скопировать</span>
+        </button>
+
+        <!-- Подпись внизу карточки -->
+        <p class="text-xs text-slate-500 mt-6 leading-relaxed">
+            Вставьте скопированную ссылку в ваш VPN-клиент<br>для мгновенного подключения.
+        </p>
+    </main>
+
+    <!-- Всплывающее уведомление (Toast) -->
+    <div id="toast" class="toast-notification fixed bottom-7 left-1/2 z-50 flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-slate-900/90 backdrop-blur-md border border-emerald-400/40 text-emerald-300 text-sm font-medium shadow-[0_10px_30px_rgba(0,0,0,0.6),0_0_20px_rgba(16,185,129,0.25)] whitespace-nowrap">
+        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span>Ссылка скопирована в буфер обмена</span>
     </div>
 
-    <!-- Основная панель -->
-    <div id="appView" class="hidden">
-      <div class="flex" style="justify-content: space-between; margin-bottom: 14px;">
-        <div class="brand-title">
-          <span class="brand-dot"></span>
-          <span>zero — Подписки</span>
-        </div>
-        <div class="flex">
-          <button type="button" onclick="addSub()">+ Новая подписка</button>
-          <button type="button" class="secondary" onclick="logout()">Выйти</button>
-        </div>
-      </div>
+    <script>
+        const SUBSCRIPTION_URL = "https://zero-sub-vpn-f7zn.vercel.app/api/sub?key=bunker2026";
+        let resetTimer = null;
 
-      <div class="card">
-        <h3>Мои подписки</h3>
-        <div id="subList"></div>
-      </div>
+        /**
+         * Копирует ссылку подписки в буфер обмена
+         * Использует execCommand('copy') для максимальной совместимости с iframe и старыми браузерами,
+         * а также обновляет интерфейс кнопки и показывает toast-уведомление.
+         */
+        function copySubscriptionLink() {
+            const input = document.getElementById('subLink');
+            let copied = false;
 
-      <div id="editor" class="card hidden">
-        <div class="flex" style="justify-content: space-between; margin-bottom: 4px;">
-          <h3>Настройка подписки</h3>
-          <div class="flex">
-            <button type="button" id="banBtn" class="danger" onclick="toggleBan()">Забанить</button>
-            <button type="button" class="secondary" onclick="deleteSub()">Удалить</button>
-          </div>
-        </div>
+            // Основной и гарантированный fallback-метод через execCommand
+            try {
+                const tempTextarea = document.createElement('textarea');
+                tempTextarea.value = SUBSCRIPTION_URL;
+                tempTextarea.setAttribute('readonly', '');
+                tempTextarea.style.position = 'fixed';
+                tempTextarea.style.left = '-9999px';
+                tempTextarea.style.top = '0';
+                document.body.appendChild(tempTextarea);
+                tempTextarea.select();
+                tempTextarea.setSelectionRange(0, tempTextarea.value.length);
+                copied = document.execCommand('copy');
+                document.body.removeChild(tempTextarea);
+            } catch (err) {
+                console.warn('Fallback copy failed:', err);
+            }
 
-        <div class="url-box">
-          <div class="url-line">
-            <div>
-              <strong style="color:#fff;">Ссылка подписки (VLESS / Happ / INCY):</strong><br />
-              <span id="subUrlVless" class="url-text"></span>
-            </div>
-            <button type="button" class="secondary small" onclick="copyText(document.getElementById('subUrlVless').textContent, 'Ссылка скопирована!')">Копировать</button>
-          </div>
-          <div class="url-line">
-            <div>
-              <strong style="color:#fff;">Ссылка подписки (JSON):</strong><br />
-              <span id="subUrlJson" class="url-text"></span>
-            </div>
-            <button type="button" class="secondary small" onclick="copyText(document.getElementById('subUrlJson').textContent, 'JSON-ссылка скопирована!')">Копировать</button>
-          </div>
-        </div>
+            // Дополнительная попытка через Clipboard API, если доступна
+            if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(SUBSCRIPTION_URL).catch(() => {});
+            }
 
-        <div class="row">
-          <div>
-            <label>Название подписки</label>
-            <input id="fName" />
-          </div>
-          <div>
-            <label>Срок (дата окончания)</label>
-            <input id="fExpire" type="date" />
-          </div>
-          <div>
-            <label>Дней (осталось / лимит)</label>
-            <input id="fDays" type="number" />
-          </div>
-          <div>
-            <label>Лимит устройств</label>
-            <input id="fMaxDevices" type="number" min="0" placeholder="10000" />
-          </div>
-          <div>
-            <label>Лимит трафика (ГБ)</label>
-            <input id="fLimit" type="number" />
-          </div>
-          <div>
-            <label>Использовано (ГБ)</label>
-            <input id="fUsed" type="number" />
-          </div>
-          <div>
-            <label>Режим выдачи</label>
-            <select id="fMode">
-              <option value="vless">VLESS (по строкам)</option>
-              <option value="json">JSON (Happ / INCY)</option>
-            </select>
-          </div>
-        </div>
+            // Визуальное выделение ссылки в поле
+            if (input) {
+                input.select();
+                input.setSelectionRange(0, input.value.length);
+            }
 
-        <label style="margin-top: 14px;">Описание / баннер подписки (в Happ / INCY)</label>
-        <textarea id="fDesc" style="min-height: 76px; font-family: inherit;" placeholder="{name} ⚡️&#10;💬 КАНАЛ - {channel}&#10;Лимит: {used}/{max}"></textarea>
-        <div class="hint">Подстановки: <code>{name}</code>, <code>{max}</code>, <code>{used}</code>, <code>{channel}</code></div>
-
-        <label style="margin-top: 14px;">Кто подключился (TG юзернеймы, через запятую)</label>
-        <input id="fTgUsers" placeholder="@user1, @user2" />
-
-        <hr class="sep" />
-
-        <h3>Добавить VLESS-конфиги (дубликаты удаляются автоматически)</h3>
-        <div class="cfg-row">
-          <input id="newVless" placeholder="vless://... (одна строка = один конфиг)" onkeydown="if(event.key==='Enter') addConfigLine()" />
-          <input id="newVlessName" placeholder="Название (необязательно)" onkeydown="if(event.key==='Enter') addConfigLine()" />
-          <button type="button" onclick="addConfigLine()">Добавить</button>
-        </div>
-        <div id="cfgMsg" class="hint"></div>
-        <div id="configsContainer" style="margin-top: 10px;"></div>
-
-        <hr class="sep" />
-
-        <h3>JSON конфиг для Happ / INCY (проверка синтаксиса)</h3>
-        <textarea id="fJson" placeholder='{"outbounds": [...]}'></textarea>
-        <div id="jsonStatus" class="hint"></div>
-
-        <div class="flex" style="margin-top: 18px;">
-          <button type="button" class="ok" onclick="saveAll()">Сохранить изменения</button>
-          <button type="button" class="secondary" onclick="validateJson()">Проверить JSON</button>
-          <button type="button" class="secondary" onclick="exportBackup()">Скопировать конфиги</button>
-          <button type="button" class="secondary" onclick="clearDevices()">Очистить устройства</button>
-          <button type="button" class="secondary" onclick="clearTgUsers()">Очистить TG</button>
-          <button type="button" class="secondary" onclick="clearConfigs()">Очистить конфиги</button>
-          <span id="saveMsg" class="toast"></span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const PASS = 'zeroNEW';
-    const FIXED_KEY = 'bunker2026';
-    const SUB_URL = `https://zero-sub-vpn-f7zn.vercel.app/api/sub?key=${FIXED_KEY}`;
-    const SUB_JSON_URL = `${SUB_URL}&format=json`;
-
-    let token = localStorage.getItem('zero_panel_token') || '';
-    let state = { subs: [] };
-    let activeId = null;
-    let useLocal = false;
-
-    if (token === 'zeroNEW_session_ok') initApp();
-
-    function normalizeConfigKey(link) {
-      return (link || '').trim().split('#')[0].trim();
-    }
-
-    function showToast(text, cls = '') {
-      const msg = document.getElementById('saveMsg');
-      msg.className = 'toast ' + cls;
-      msg.textContent = text;
-      setTimeout(() => { if (msg.textContent === text) msg.textContent = ''; }, 3000);
-    }
-
-    function copyText(text, label) {
-      navigator.clipboard.writeText(text).then(() => showToast(label));
-    }
-
-    async function login() {
-      const password = document.getElementById('pwdInput').value;
-      try {
-        const r = await fetch('/api/auth', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ password })
-        });
-        if (r.ok) {
-          const d = await r.json();
-          token = d.token;
-          localStorage.setItem('zero_panel_token', token);
-          return initApp();
+            showCopiedState();
         }
-        if (r.status === 401) {
-          document.getElementById('loginErr').textContent = 'Неверный пароль';
-          return;
+
+        /**
+         * Переключает кнопку в состояние «Скопировано» и показывает уведомление на 2.5 сек.
+         */
+        function showCopiedState() {
+            const btn = document.getElementById('copyBtn');
+            const btnText = document.getElementById('btnText');
+            const btnIcon = document.getElementById('btnIcon');
+            const toast = document.getElementById('toast');
+
+            // Сбрасываем предыдущий таймер, если пользователь нажал повторно
+            if (resetTimer) {
+                clearTimeout(resetTimer);
+            }
+
+            // Состояние кнопки: зелёный неон + галочка
+            btn.classList.add('copied');
+            btnText.textContent = 'Скопировано';
+            btnIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>';
+
+            // Показываем уведомление
+            toast.classList.add('show');
+
+            // Плавный возврат через 2.5 секунды
+            resetTimer = setTimeout(() => {
+                btn.classList.remove('copied');
+                btnText.textContent = 'Скопировать';
+                btnIcon.innerHTML = '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>';
+                toast.classList.remove('show');
+            }, 2500);
         }
-      } catch (e) {}
-
-      if (password === PASS) {
-        useLocal = true;
-        token = 'zeroNEW_session_ok';
-        localStorage.setItem('zero_panel_token', token);
-        initApp();
-      } else {
-        document.getElementById('loginErr').textContent = 'Неверный пароль';
-      }
-    }
-
-    function logout() {
-      localStorage.removeItem('zero_panel_token');
-      location.reload();
-    }
-
-    async function initApp() {
-      try {
-        const r = await fetch('/api/data', { headers: { 'x-auth-token': token } });
-        if (r.ok) {
-          state = await r.json();
-          useLocal = false;
-        } else {
-          useLocal = true;
-          state = JSON.parse(localStorage.getItem('zero_panel_data') || '{"subs":[]}');
-        }
-      } catch (e) {
-        useLocal = true;
-        state = JSON.parse(localStorage.getItem('zero_panel_data') || '{"subs":[]}');
-      }
-      if (!state.subs) state.subs = [];
-      state.subs.forEach(s => { s.key = FIXED_KEY; });
-      document.getElementById('loginView').classList.add('hidden');
-      document.getElementById('appView').classList.remove('hidden');
-      renderList();
-      if (state.subs.length) selectSub(state.subs[0].id);
-    }
-
-    function renderList() {
-      const el = document.getElementById('subList');
-      if (!state.subs.length) {
-        el.innerHTML = '<div class="hint">Пока нет подписок. Нажмите «+ Новая подписка».</div>';
-        return;
-      }
-      el.innerHTML = state.subs.map(s => `
-        <div class="sub-item ${s.id === activeId ? 'active' : ''}" onclick="selectSub('${s.id}')">
-          <div>
-            <strong>${s.name || 'zero'}</strong>
-            <div class="hint" style="margin-top:2px;">
-              Конфигов: ${(s.configs || []).length} · Устройств: макс ${s.maxDevices ?? 10000} · Лимит: ${s.trafficLimitGb || 0} ГБ · Дней: ${s.days || 0} · TG: ${(s.connectedUsers || []).length}
-            </div>
-          </div>
-          <span class="badge ${s.banned ? 'ban' : 'live'}">${s.banned ? 'БАН' : 'АКТИВНА'}</span>
-        </div>
-      `).join('');
-    }
-
-    function addSub() {
-      const id = 'sub_' + Math.random().toString(36).slice(2, 9);
-      const sub = {
-        id,
-        key: FIXED_KEY,
-        name: 'zero',
-        expireDate: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
-        days: 30,
-        maxDevices: 10000,
-        description: '{name} ⚡️\n💬 КАНАЛ - {channel}\n🔄 ОБНОВИТЕ ПОДПИСКУ ЕСЛИ НЕ РАБОТАЕТ',
-        trafficLimitGb: 100,
-        trafficUsedGb: 0,
-        banned: false,
-        mode: 'vless',
-        connectedUsers: [],
-        configs: [],
-        jsonConfig: ''
-      };
-      state.subs.push(sub);
-      renderList();
-      selectSub(id);
-    }
-
-    function selectSub(id) {
-      activeId = id;
-      const s = state.subs.find(x => x.id === id);
-      if (!s) return;
-      s.key = FIXED_KEY;
-      document.getElementById('editor').classList.remove('hidden');
-
-      document.getElementById('subUrlVless').textContent = SUB_URL;
-      document.getElementById('subUrlJson').textContent = SUB_JSON_URL;
-
-      document.getElementById('fName').value = s.name || '';
-      document.getElementById('fExpire').value = s.expireDate || '';
-      document.getElementById('fDays').value = s.days ?? 30;
-      document.getElementById('fMaxDevices').value = s.maxDevices ?? 10000;
-      document.getElementById('fDesc').value = s.description || '';
-      document.getElementById('fLimit').value = s.trafficLimitGb ?? 100;
-      document.getElementById('fUsed').value = s.trafficUsedGb ?? 0;
-      document.getElementById('fMode').value = s.mode || 'vless';
-      document.getElementById('fTgUsers').value = (s.connectedUsers || []).join(', ');
-      document.getElementById('fJson').value = s.jsonConfig || '';
-      document.getElementById('cfgMsg').textContent = '';
-
-      const banBtn = document.getElementById('banBtn');
-      banBtn.textContent = s.banned ? 'Разбанить' : 'Забанить';
-      banBtn.className = s.banned ? 'ok' : 'danger';
-
-      renderConfigs(s);
-      renderList();
-    }
-
-    function renderConfigs(s) {
-      const box = document.getElementById('configsContainer');
-      if (!s.configs || !s.configs.length) {
-        box.innerHTML = '<div class="hint">Конфигов пока нет.</div>';
-        return;
-      }
-      box.innerHTML = s.configs.map((c, idx) => `
-        <div class="cfg-row">
-          <input value="${c.link.replace(/"/g, '&quot;')}" onchange="updateCfg(${idx}, 'link', this.value)" />
-          <input value="${(c.customName || '').replace(/"/g, '&quot;')}" placeholder="Без переименования" onchange="updateCfg(${idx}, 'customName', this.value)" />
-          <button type="button" class="danger small" onclick="removeCfg(${idx})">Удалить</button>
-        </div>
-      `).join('');
-    }
-
-    function addConfigLine() {
-      const s = state.subs.find(x => x.id === activeId);
-      if (!s) return;
-      const raw = document.getElementById('newVless').value.trim();
-      const customName = document.getElementById('newVlessName').value.trim();
-      const cfgMsg = document.getElementById('cfgMsg');
-      if (!raw) return;
-
-      s.configs = s.configs || [];
-      const existing = new Set(s.configs.map(c => normalizeConfigKey(c.link)));
-
-      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      let added = 0;
-      let skipped = 0;
-
-      for (const link of lines) {
-        const key = normalizeConfigKey(link);
-        if (!key || existing.has(key)) {
-          skipped++;
-          continue;
-        }
-        existing.add(key);
-        s.configs.push({ link, customName: lines.length === 1 ? customName : '' });
-        added++;
-      }
-
-      document.getElementById('newVless').value = '';
-      document.getElementById('newVlessName').value = '';
-
-      if (skipped > 0 && added === 0) {
-        cfgMsg.style.color = '#ffcc80';
-        cfgMsg.textContent = `Такой конфиг уже есть (пропущено дубликатов: ${skipped}).`;
-      } else if (skipped > 0) {
-        cfgMsg.style.color = '#ffcc80';
-        cfgMsg.textContent = `Добавлено: ${added}, пропущено дубликатов: ${skipped}.`;
-      } else {
-        cfgMsg.style.color = '#a9e396';
-        cfgMsg.textContent = `Добавлено конфигов: ${added}.`;
-      }
-
-      renderConfigs(s);
-      renderList();
-    }
-
-    function updateCfg(idx, field, val) {
-      const s = state.subs.find(x => x.id === activeId);
-      if (!s || !s.configs[idx]) return;
-      if (field === 'link') {
-        const newKey = normalizeConfigKey(val);
-        const dup = s.configs.some((c, i) => i !== idx && normalizeConfigKey(c.link) === newKey);
-        if (dup) {
-          showToast('Дубликат конфига — изменение отменено', 'warn');
-          renderConfigs(s);
-          return;
-        }
-      }
-      s.configs[idx][field] = val;
-    }
-
-    function removeCfg(idx) {
-      const s = state.subs.find(x => x.id === activeId);
-      s.configs.splice(idx, 1);
-      renderConfigs(s);
-      renderList();
-    }
-
-    function toggleBan() {
-      const s = state.subs.find(x => x.id === activeId);
-      s.banned = !s.banned;
-      selectSub(activeId);
-      saveAll();
-    }
-
-    function deleteSub() {
-      if (!confirm('Удалить эту подписку?')) return;
-      state.subs = state.subs.filter(x => x.id !== activeId);
-      activeId = null;
-      document.getElementById('editor').classList.add('hidden');
-      renderList();
-      saveAll();
-    }
-
-    function validateJson() {
-      const raw = document.getElementById('fJson').value.trim();
-      const st = document.getElementById('jsonStatus');
-      if (!raw) {
-        st.style.color = 'var(--muted)';
-        st.textContent = 'Поле JSON пустое.';
-        return true;
-      }
-      try {
-        JSON.parse(raw);
-        st.style.color = '#a9e396';
-        st.textContent = 'JSON валиден — ошибок нет.';
-        return true;
-      } catch (e) {
-        st.style.color = '#ff8a80';
-        st.textContent = 'Ошибка в JSON: ' + e.message;
-        return false;
-      }
-    }
-
-    function exportBackup() {
-      const s = state.subs.find(x => x.id === activeId);
-      if (!s) return;
-      let content = '';
-      if (s.banned) {
-        content = 'vless://00000000-0000-0000-0000-000000000000@127.0.0.1:443?encryption=none&security=none#' + encodeURIComponent('ты забанен');
-      } else if (s.mode === 'json' && s.jsonConfig.trim()) {
-        content = s.jsonConfig.trim();
-      } else {
-        content = (s.configs || []).map(c => {
-          let link = c.link.trim();
-          if (c.customName && c.customName.trim()) link = link.split('#')[0] + '#' + encodeURIComponent(c.customName.trim());
-          return link;
-        }).filter(Boolean).join('\n');
-      }
-      copyText(content, 'Конфиги скопированы в буфер обмена!');
-    }
-
-    async function clearDevices() {
-      if (useLocal) {
-        showToast('Локальный режим: Redis не подключён', 'warn');
-        return;
-      }
-      const r = await fetch('/api/devices', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-auth-token': token },
-        body: JSON.stringify({ key: FIXED_KEY })
-      });
-      if (r.ok) {
-        showToast('Привязанные устройства очищены!');
-      } else {
-        showToast('Не удалось очистить устройства', 'err');
-      }
-    }
-
-    function clearTgUsers() {
-      const s = state.subs.find(x => x.id === activeId);
-      if (!s) return;
-      s.connectedUsers = [];
-      document.getElementById('fTgUsers').value = '';
-      saveAll();
-    }
-
-    function clearConfigs() {
-      const s = state.subs.find(x => x.id === activeId);
-      if (!s) return;
-      s.configs = [];
-      document.getElementById('cfgMsg').textContent = 'Список конфигов очищен.';
-      renderConfigs(s);
-      renderList();
-      saveAll();
-    }
-
-    async function saveAll() {
-      if (activeId) {
-        const s = state.subs.find(x => x.id === activeId);
-        if (s) {
-          s.key = FIXED_KEY;
-          s.name = document.getElementById('fName').value;
-          s.expireDate = document.getElementById('fExpire').value;
-          s.days = Number(document.getElementById('fDays').value || 0);
-          s.maxDevices = Math.max(0, Number(document.getElementById('fMaxDevices').value ?? 10000));
-          s.description = document.getElementById('fDesc').value.trim();
-          s.trafficLimitGb = Number(document.getElementById('fLimit').value || 0);
-          s.trafficUsedGb = Number(document.getElementById('fUsed').value || 0);
-          s.mode = document.getElementById('fMode').value;
-          s.connectedUsers = document.getElementById('fTgUsers').value.split(',').map(x => x.trim()).filter(Boolean);
-          s.jsonConfig = document.getElementById('fJson').value;
-
-          const seen = new Set();
-          s.configs = (s.configs || []).filter(c => {
-            const k = normalizeConfigKey(c.link);
-            if (!k || seen.has(k)) return false;
-            seen.add(k);
-            return true;
-          });
-          renderConfigs(s);
-        }
-      }
-      if (!validateJson()) return;
-
-      if (useLocal) {
-        localStorage.setItem('zero_panel_data', JSON.stringify(state));
-        showToast('Сохранено локально!');
-        renderList();
-        return;
-      }
-
-      const r = await fetch('/api/data', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-auth-token': token },
-        body: JSON.stringify(state)
-      });
-      if (r.ok) {
-        showToast('Сохранено на сервере!');
-        renderList();
-      } else {
-        showToast('Ошибка сохранения', 'err');
-      }
-    }
-  </script>
+    </script>
 </body>
 </html>
