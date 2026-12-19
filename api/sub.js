@@ -1,7 +1,6 @@
 import fs from 'fs';
 import path from 'path';
 
-// Кодируем русский текст и эмодзи в Base64
 const toBase64 = (str) => 'base64:' + Buffer.from(str, 'utf8').toString('base64');
 
 async function redisGetJson(redisUrl, redisToken, key) {
@@ -13,11 +12,7 @@ async function redisGetJson(redisUrl, redisToken, key) {
   const data = await r.json();
   if (!data || data.result == null) return null;
   if (typeof data.result === 'string') {
-    try {
-      return JSON.parse(data.result);
-    } catch {
-      return null;
-    }
+    try { return JSON.parse(data.result); } catch { return null; }
   }
   return data.result;
 }
@@ -44,12 +39,19 @@ function readLocalConfig() {
 
 export default async function handler(req, res) {
   const { key, id, tg, format } = req.query || {};
+  const lookup = key || id || '';
   const fallbackKey = process.env.SUB_SECRET || 'parol123';
+
+  if (!lookup) {
+    return res.status(400).json({
+      error: 'Missing key',
+      hint: 'Передайте ?key=ВАШ_КЛЮЧ в ссылке подписки',
+    });
+  }
 
   const redisUrl = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
   const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
 
-  // Загружаем подписки из панели (если Redis подключён)
   let panelData = null;
   let sub = null;
 
@@ -58,7 +60,7 @@ export default async function handler(req, res) {
       panelData = await redisGetJson(redisUrl, redisToken, 'panel_data');
       if (panelData && Array.isArray(panelData.subs)) {
         sub = panelData.subs.find(
-          (s) => (key && s.key === key) || (id && s.id === id)
+          (s) => s.key === lookup || s.id === lookup
         );
       }
     } catch (e) {
@@ -66,13 +68,11 @@ export default async function handler(req, res) {
     }
   }
 
-  // Проверка доступа: либо совпал ключ/id подписки из панели, либо env-ключ
-  const allowedByEnv = key && key === fallbackKey;
+  const allowedByEnv = lookup === fallbackKey;
   if (!sub && !allowedByEnv) {
     return res.status(403).json({ error: 'Access denied' });
   }
 
-  // Настройки подписки (из панели или значения по умолчанию)
   const subName = (sub && sub.name) || 'ZERO VPN';
   const isBanned = Boolean(sub && sub.banned);
   const maxDevices = Number(sub?.maxDevices ?? 10000);
@@ -82,7 +82,6 @@ export default async function handler(req, res) {
   const limitBytes = Math.max(0, Number(sub?.trafficLimitGb ?? 0)) * 1024 * 1024 * 1024;
   const usedBytes = Math.max(0, Number(sub?.trafficUsedGb ?? 0)) * 1024 * 1024 * 1024;
 
-  // ID устройства (HWID из клиента или IP)
   const deviceId =
     req.headers['x-hwid'] ||
     req.headers['hwid'] ||
@@ -90,19 +89,18 @@ export default async function handler(req, res) {
     req.socket?.remoteAddress ||
     'unknown';
 
-  // TG-юзернейм (из ?tg=... или заголовков, если клиент передаёт)
   const rawTg =
     tg ||
     req.headers['x-tg-user'] ||
     req.headers['x-telegram-username'] ||
     '';
 
+  let devicesCount = 0;
   let isLimitExceeded = false;
-  const keyScope = (sub && sub.key) || key || 'default';
+  const keyScope = (sub && sub.key) || lookup;
 
   if (redisUrl && redisToken) {
     try {
-      // Фиксация TG-юзернейма в панели
       if (rawTg && panelData && sub) {
         const cleanTg = String(rawTg).trim();
         if (cleanTg) {
@@ -115,7 +113,6 @@ export default async function handler(req, res) {
         }
       }
 
-      // Учёт устройств по лимиту
       if (deviceId !== 'unknown' && maxDevices > 0) {
         const redisKey = `devices:${keyScope}`;
         const getRes = await fetch(`${redisUrl}/smembers/${encodeURIComponent(redisKey)}`, {
@@ -124,6 +121,7 @@ export default async function handler(req, res) {
         });
         const data = await getRes.json();
         const devices = Array.isArray(data?.result) ? data.result : [];
+        devicesCount = devices.length;
 
         if (!devices.includes(deviceId)) {
           if (devices.length >= maxDevices) {
@@ -133,6 +131,7 @@ export default async function handler(req, res) {
               `${redisUrl}/sadd/${encodeURIComponent(redisKey)}/${encodeURIComponent(deviceId)}`,
               { headers: { Authorization: `Bearer ${redisToken}` } }
             );
+            devicesCount = devices.length + 1;
           }
         }
       }
@@ -141,14 +140,21 @@ export default async function handler(req, res) {
     }
   }
 
-  // Заголовки подписки
   res.setHeader('Profile-Title', toBase64(subName));
 
-  const description = isBanned
-    ? '⛔️ ВЫ ЗАБАНЕНЫ\n💬 КАНАЛ - BUNKER_KOTA'
+  const template = isBanned
+    ? '⛔️ ВЫ ЗАБАНЕНЫ\n💬 КАНАЛ - {channel}'
     : isLimitExceeded
-      ? `⛔️ ЛИМИТ УСТРОЙСТВ ИСЧЕРПАН (МАКС: ${maxDevices})\n💬 ПИШИТЕ В КАНАЛ - BUNKER_KOTA`
-      : `${subName} ⚡️\n💬 КАНАЛ - BUNKER_KOTA\n🔄 ОБНОВИТЕ ПОДПИСКУ ЕСЛИ НЕ РАБОТАЕТ`;
+      ? '⛔️ ЛИМИТ УСТРОЙСТВ ИСЧЕРПАН (МАКС: {max})\n💬 ПИШИТЕ В КАНАЛ - {channel}'
+      : sub?.description && sub.description.trim()
+        ? sub.description.trim()
+        : '{name} ⚡️\n💬 КАНАЛ - {channel}\n🔄 ОБНОВИТЕ ПОДПИСКУ ЕСЛИ НЕ РАБОТАЕТ';
+
+  const description = template
+    .replaceAll('{name}', subName)
+    .replaceAll('{max}', String(maxDevices))
+    .replaceAll('{used}', String(devicesCount))
+    .replaceAll('{channel}', 'BUNKER_KOTA');
 
   res.setHeader('Announce', toBase64(description));
 
@@ -160,7 +166,6 @@ export default async function handler(req, res) {
   res.setHeader('Profile-Update-Interval', '6');
   res.setHeader('Profile-Web-Page-Url', 'https://t.me');
 
-  // 1. БАН — отдаём VLESS с текстом «ты забанен»
   if (isBanned) {
     const banVless = `vless://00000000-0000-0000-0000-000000000000@127.0.0.1:443?type=tcp&security=none#${encodeURIComponent('ты забанен')}`;
     if (format === 'json') {
@@ -171,13 +176,7 @@ export default async function handler(req, res) {
             protocol: 'vless',
             tag: 'ты забанен',
             settings: {
-              vnext: [
-                {
-                  address: '127.0.0.1',
-                  port: 443,
-                  users: [{ id: '00000000-0000-0000-0000-000000000000', encryption: 'none' }],
-                },
-              ],
+              vnext: [{ address: '127.0.0.1', port: 443, users: [{ id: '00000000-0000-0000-0000-000000000000', encryption: 'none' }] }],
             },
           },
         ],
@@ -187,14 +186,12 @@ export default async function handler(req, res) {
     return res.status(200).send(Buffer.from(banVless).toString('base64'));
   }
 
-  // 2. ЛИМИТ УСТРОЙСТВ — отдаём заглушку
   if (isLimitExceeded) {
     const errorVless = `vless://00000000-0000-0000-0000-000000000000@127.0.0.1:443?type=tcp&security=none#${encodeURIComponent(`⛔️ Лимит устройств (${maxDevices}/${maxDevices})`)}`;
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     return res.status(200).send(Buffer.from(errorVless).toString('base64'));
   }
 
-  // 3. РЕЖИМ JSON из панели (для Happ / INCY)
   if (sub && (format === 'json' || sub.mode === 'json') && sub.jsonConfig && sub.jsonConfig.trim()) {
     try {
       const parsed = JSON.parse(sub.jsonConfig);
@@ -205,7 +202,6 @@ export default async function handler(req, res) {
     }
   }
 
-  // 4. VLESS-КОНФИГИ из панели
   if (sub && Array.isArray(sub.configs) && sub.configs.length > 0) {
     const lines = sub.configs
       .map((c) => {
@@ -224,7 +220,6 @@ export default async function handler(req, res) {
     }
   }
 
-  // 5. Фолбэк на локальный config.json
   const localConfig = readLocalConfig();
   if (localConfig) {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
