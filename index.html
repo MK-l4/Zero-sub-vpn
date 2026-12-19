@@ -2,13 +2,13 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>zero — Управление подписками</title>
   <style>
     :root {
       --bg-deep: #120c09;
       --bg-mid: #1c130e;
-      --glass: rgba(38, 25, 19, 0.72);
+      --glass: rgba(38, 25, 19, 0.78);
       --border: rgba(212, 155, 106, 0.22);
       --border-bright: rgba(235, 180, 126, 0.48);
       --accent-glow: rgba(212, 140, 77, 0.35);
@@ -34,9 +34,15 @@
         radial-gradient(circle at 85% 82%, rgba(145, 82, 38, 0.2), transparent 42%),
         radial-gradient(circle at 50% 40%, rgba(84, 49, 28, 0.35), transparent 60%),
         linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-mid) 55%, #0e0906 100%);
-      background-attachment: fixed;
+      background-attachment: scroll;
       color: var(--text);
       padding: 18px 14px 48px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    button, .sub-item, input, select, textarea {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .container { max-width: 960px; margin: 0 auto; }
@@ -104,19 +110,19 @@
 
     input, textarea, select {
       width: 100%;
-      background: rgba(15, 9, 6, 0.68);
+      background: rgba(15, 9, 6, 0.72);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 11px 12px;
-      font-size: 14px;
+      padding: 12px;
+      font-size: 15px;
       outline: none;
       transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
     }
 
     input:focus, textarea:focus, select:focus {
       border-color: var(--border-bright);
-      background: rgba(20, 12, 8, 0.85);
+      background: rgba(20, 12, 8, 0.88);
       box-shadow: 0 0 0 3px rgba(212, 140, 77, 0.18);
     }
 
@@ -133,14 +139,16 @@
       color: #fffaf5;
       border: 1px solid rgba(255, 224, 190, 0.24);
       border-radius: 10px;
-      padding: 10px 16px;
-      font-size: 13.5px;
+      padding: 12px 16px;
+      font-size: 14px;
       cursor: pointer;
       font-weight: 700;
       letter-spacing: 0.2px;
       box-shadow: 0 6px 18px rgba(164, 94, 42, 0.28), inset 0 1px 0 rgba(255, 236, 214, 0.35);
-      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      transition: transform 0.12s ease, box-shadow 0.2s ease;
       overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     button::after {
@@ -150,21 +158,16 @@
       background: var(--shine);
       transform: translateX(-120%);
       transition: transform 0.55s ease;
+      pointer-events: none;
     }
 
     button:hover::after { transform: translateX(120%); }
-    button:hover {
-      background: var(--accent-grad-hover);
-      box-shadow: 0 8px 22px rgba(212, 140, 77, 0.42), inset 0 1px 0 rgba(255, 236, 214, 0.45);
-      transform: translateY(-1px);
-    }
-    button:active { transform: translateY(0); }
+    button:active { transform: scale(0.97); }
 
     button.danger { background: var(--danger); box-shadow: 0 6px 16px rgba(168, 60, 50, 0.3); }
     button.ok { background: var(--ok); box-shadow: 0 6px 16px rgba(94, 140, 79, 0.3); }
-    button.secondary { background: rgba(58, 39, 29, 0.78); border: 1px solid var(--border); box-shadow: none; }
-    button.secondary:hover { background: rgba(78, 53, 39, 0.9); border-color: var(--border-bright); }
-    button.small { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+    button.secondary { background: rgba(58, 39, 29, 0.85); border: 1px solid var(--border); box-shadow: none; }
+    button.small { padding: 8px 12px; font-size: 12.5px; border-radius: 8px; }
 
     .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
 
@@ -173,18 +176,19 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      padding: 13px 14px;
-      background: rgba(24, 15, 11, 0.58);
+      padding: 14px;
+      background: rgba(24, 15, 11, 0.65);
       border-radius: 12px;
       margin-bottom: 9px;
       cursor: pointer;
       border: 1px solid rgba(212, 155, 106, 0.12);
       transition: all 0.2s ease;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
-    .sub-item:hover { background: rgba(45, 30, 22, 0.78); border-color: var(--border); }
     .sub-item.active {
-      background: linear-gradient(135deg, rgba(196, 125, 67, 0.22), rgba(45, 30, 22, 0.85));
+      background: linear-gradient(135deg, rgba(196, 125, 67, 0.24), rgba(45, 30, 22, 0.88));
       border-color: var(--border-bright);
       box-shadow: 0 0 20px rgba(196, 125, 67, 0.18);
     }
@@ -200,7 +204,7 @@
     @media (max-width: 640px) { .cfg-row { grid-template-columns: 1fr; } }
 
     .url-box {
-      background: rgba(14, 9, 6, 0.78);
+      background: rgba(14, 9, 6, 0.8);
       padding: 13px 14px;
       border-radius: 12px;
       font-size: 13px;
@@ -248,7 +252,7 @@
       <label for="pwdInput">Пароль</label>
       <input type="password" id="pwdInput" placeholder="Введите пароль..." onkeydown="if(event.key==='Enter') login()" />
       <div id="loginErr" class="toast err" style="margin-top: 8px;"></div>
-      <button style="width:100%; margin-top: 16px;" onclick="login()">Войти в панель</button>
+      <button type="button" style="width:100%; margin-top: 16px;" onclick="login()">Войти в панель</button>
     </div>
 
     <!-- Основная панель -->
@@ -259,8 +263,8 @@
           <span>zero — Подписки</span>
         </div>
         <div class="flex">
-          <button onclick="addSub()">+ Новая подписка</button>
-          <button class="secondary" onclick="logout()">Выйти</button>
+          <button type="button" onclick="addSub()">+ Новая подписка</button>
+          <button type="button" class="secondary" onclick="logout()">Выйти</button>
         </div>
       </div>
 
@@ -273,8 +277,8 @@
         <div class="flex" style="justify-content: space-between; margin-bottom: 4px;">
           <h3>Настройка подписки</h3>
           <div class="flex">
-            <button id="banBtn" class="danger" onclick="toggleBan()">Забанить</button>
-            <button class="secondary" onclick="deleteSub()">Удалить</button>
+            <button type="button" id="banBtn" class="danger" onclick="toggleBan()">Забанить</button>
+            <button type="button" class="secondary" onclick="deleteSub()">Удалить</button>
           </div>
         </div>
 
@@ -284,14 +288,14 @@
               <strong style="color:#fff;">Ссылка VLESS (Happ / INCY):</strong><br />
               <span id="subUrlVless" class="url-text"></span>
             </div>
-            <button class="secondary small" onclick="copyText(document.getElementById('subUrlVless').textContent, 'Ссылка VLESS скопирована!')">Копировать</button>
+            <button type="button" class="secondary small" onclick="copyText(document.getElementById('subUrlVless').textContent, 'Ссылка VLESS скопирована!')">Копировать</button>
           </div>
           <div class="url-line">
             <div>
               <strong style="color:#fff;">Ссылка JSON (Happ / INCY):</strong><br />
               <span id="subUrlJson" class="url-text"></span>
             </div>
-            <button class="secondary small" onclick="copyText(document.getElementById('subUrlJson').textContent, 'Ссылка JSON скопирована!')">Копировать</button>
+            <button type="button" class="secondary small" onclick="copyText(document.getElementById('subUrlJson').textContent, 'Ссылка JSON скопирована!')">Копировать</button>
           </div>
         </div>
 
@@ -346,7 +350,7 @@
         <div class="cfg-row">
           <input id="newVless" placeholder="vless://... (одна строка = один конфиг)" onkeydown="if(event.key==='Enter') addConfigLine()" />
           <input id="newVlessName" placeholder="Название (необязательно)" onkeydown="if(event.key==='Enter') addConfigLine()" />
-          <button onclick="addConfigLine()">Добавить</button>
+          <button type="button" onclick="addConfigLine()">Добавить</button>
         </div>
         <div id="cfgMsg" class="hint"></div>
         <div id="configsContainer" style="margin-top: 10px;"></div>
@@ -358,12 +362,12 @@
         <div id="jsonStatus" class="hint"></div>
 
         <div class="flex" style="margin-top: 18px;">
-          <button class="ok" onclick="saveAll()">Сохранить изменения</button>
-          <button class="secondary" onclick="validateJson()">Проверить JSON</button>
-          <button class="secondary" onclick="exportBackup()">Скопировать конфиги</button>
-          <button class="secondary" onclick="clearDevices()">Очистить устройства</button>
-          <button class="secondary" onclick="clearTgUsers()">Очистить TG</button>
-          <button class="secondary" onclick="clearConfigs()">Очистить конфиги</button>
+          <button type="button" class="ok" onclick="saveAll()">Сохранить изменения</button>
+          <button type="button" class="secondary" onclick="validateJson()">Проверить JSON</button>
+          <button type="button" class="secondary" onclick="exportBackup()">Скопировать конфиги</button>
+          <button type="button" class="secondary" onclick="clearDevices()">Очистить устройства</button>
+          <button type="button" class="secondary" onclick="clearTgUsers()">Очистить TG</button>
+          <button type="button" class="secondary" onclick="clearConfigs()">Очистить конфиги</button>
           <span id="saveMsg" class="toast"></span>
         </div>
       </div>
@@ -547,7 +551,7 @@
         <div class="cfg-row">
           <input value="${c.link.replace(/"/g, '&quot;')}" onchange="updateCfg(${idx}, 'link', this.value)" />
           <input value="${(c.customName || '').replace(/"/g, '&quot;')}" placeholder="Без переименования" onchange="updateCfg(${idx}, 'customName', this.value)" />
-          <button class="danger small" onclick="removeCfg(${idx})">Удалить</button>
+          <button type="button" class="danger small" onclick="removeCfg(${idx})">Удалить</button>
         </div>
       `).join('');
     }
@@ -726,4 +730,41 @@
           s.trafficLimitGb = Number(document.getElementById('fLimit').value || 0);
           s.trafficUsedGb = Number(document.getElementById('fUsed').value || 0);
           s.mode = document.getElementById('fMode').value;
-          s.connectedUsers = document.getElementById('fTgUsers').value.split(',').map
+          s.connectedUsers = document.getElementById('fTgUsers').value.split(',').map(x => x.trim()).filter(Boolean);
+          s.jsonConfig = document.getElementById('fJson').value;
+
+          const seen = new Set();
+          s.configs = (s.configs || []).filter(c => {
+            const k = normalizeConfigKey(c.link);
+            if (!k || seen.has(k)) return false;
+            seen.add(k);
+            return true;
+          });
+          renderConfigs(s);
+          refreshUrls();
+        }
+      }
+      if (!validateJson()) return;
+
+      if (useLocal) {
+        localStorage.setItem('zero_panel_data', JSON.stringify(state));
+        showToast('Сохранено локально!');
+        renderList();
+        return;
+      }
+
+      const r = await fetch('/api/data', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-auth-token': token },
+        body: JSON.stringify(state)
+      });
+      if (r.ok) {
+        showToast('Сохранено на сервере!');
+        renderList();
+      } else {
+        showToast('Ошибка сохранения', 'err');
+      }
+    }
+  </script>
+</body>
+</html>
