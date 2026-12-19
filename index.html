@@ -6,68 +6,323 @@
   <title>zero — Управление подписками</title>
   <style>
     :root {
-      --bg: #1e1612;
-      --card: #2c201a;
-      --card-light: #3a2a22;
-      --border: #523b2f;
-      --accent: #a66a3f;
-      --accent-hover: #bd7c4d;
-      --text: #f3e8df;
-      --muted: #b89f8d;
-      --danger: #a83c32;
-      --ok: #5e8c4f;
+      --bg-deep: #120c09;
+      --bg-mid: #1c130e;
+      --glass: rgba(38, 25, 19, 0.72);
+      --glass-strong: rgba(48, 32, 24, 0.85);
+      --border: rgba(212, 155, 106, 0.22);
+      --border-bright: rgba(235, 180, 126, 0.48);
+      --accent: #c47d43;
+      --accent-glow: rgba(212, 140, 77, 0.35);
+      --accent-grad: linear-gradient(135deg, #d69358 0%, #a45e2a 100%);
+      --accent-grad-hover: linear-gradient(135deg, #e5a56d 0%, #ba6e35 100%);
+      --text: #faf1e8;
+      --muted: #bfa38e;
+      --danger: linear-gradient(135deg, #c94b3f 0%, #8f2d24 100%);
+      --ok: linear-gradient(135deg, #6da356 0%, #487536 100%);
+      --shine: linear-gradient(120deg, transparent 20%, rgba(255, 224, 190, 0.16) 50%, transparent 80%);
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
-    .container { max-width: 900px; margin: 0 auto; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
-    h1, h2, h3 { margin-top: 0; color: #f7ece3; }
-    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; margin-top: 10px; }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(196, 125, 67, 0.22), transparent 38%),
+        radial-gradient(circle at 85% 82%, rgba(145, 82, 38, 0.2), transparent 42%),
+        radial-gradient(circle at 50% 40%, rgba(84, 49, 28, 0.35), transparent 60%),
+        linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-mid) 55%, #0e0906 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      padding: 18px 14px 48px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .card {
+      position: relative;
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 225, 196, 0.14);
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -40%;
+      width: 60%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 215, 175, 0.55), transparent);
+      pointer-events: none;
+    }
+
+    h1, h2, h3 {
+      margin: 0 0 10px;
+      letter-spacing: 0.2px;
+      background: linear-gradient(180deg, #fff5eb 0%, #e0b892 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--accent-grad);
+      box-shadow: 0 0 14px var(--accent-glow), 0 0 4px #ffe0bd;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      margin-top: 12px;
+    }
+
     input, textarea, select {
-      width: 100%; background: var(--bg); color: var(--text);
-      border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 14px;
+      width: 100%;
+      background: rgba(15, 9, 6, 0.68);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
     }
-    textarea { min-height: 110px; font-family: monospace; }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--border-bright);
+      background: rgba(20, 12, 8, 0.85);
+      box-shadow: 0 0 0 3px rgba(212, 140, 77, 0.18);
+    }
+
+    textarea {
+      min-height: 120px;
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
     button {
-      background: var(--accent); color: #fff; border: none; border-radius: 8px;
-      padding: 10px 16px; font-size: 14px; cursor: pointer; font-weight: 600;
+      position: relative;
+      background: var(--accent-grad);
+      color: #fffaf5;
+      border: 1px solid rgba(255, 224, 190, 0.24);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      cursor: pointer;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      box-shadow: 0 6px 18px rgba(164, 94, 42, 0.28), inset 0 1px 0 rgba(255, 236, 214, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      overflow: hidden;
     }
-    button:hover { background: var(--accent-hover); }
-    button.danger { background: var(--danger); }
-    button.ok { background: var(--ok); }
-    button.secondary { background: var(--card-light); border: 1px solid var(--border); }
-    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+
+    button::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--shine);
+      transform: translateX(-120%);
+      transition: transform 0.55s ease;
+    }
+
+    button:hover::after { transform: translateX(120%); }
+    button:hover {
+      background: var(--accent-grad-hover);
+      box-shadow: 0 8px 22px rgba(212, 140, 77, 0.42), inset 0 1px 0 rgba(255, 236, 214, 0.45);
+      transform: translateY(-1px);
+    }
+    button:active { transform: translateY(0); }
+
+    button.danger {
+      background: var(--danger);
+      box-shadow: 0 6px 16px rgba(168, 60, 50, 0.3);
+    }
+    button.ok {
+      background: var(--ok);
+      box-shadow: 0 6px 16px rgba(94, 140, 79, 0.3);
+    }
+    button.secondary {
+      background: rgba(58, 39, 29, 0.78);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+    button.secondary:hover {
+      background: rgba(78, 53, 39, 0.9);
+      border-color: var(--border-bright);
+    }
+    button.small {
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+    }
+
     .sub-item {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 12px; background: var(--card-light); border-radius: 10px; margin-bottom: 8px; cursor: pointer;
-      border: 1px solid transparent;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      background: rgba(24, 15, 11, 0.58);
+      border-radius: 12px;
+      margin-bottom: 9px;
+      cursor: pointer;
+      border: 1px solid rgba(212, 155, 106, 0.12);
+      transition: all 0.2s ease;
     }
-    .sub-item.active { border-color: var(--accent); }
-    .badge { padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
-    .badge.ban { background: var(--danger); }
-    .badge.live { background: var(--ok); }
+
+    .sub-item:hover {
+      background: rgba(45, 30, 22, 0.78);
+      border-color: var(--border);
+    }
+
+    .sub-item.active {
+      background: linear-gradient(135deg, rgba(196, 125, 67, 0.22), rgba(45, 30, 22, 0.85));
+      border-color: var(--border-bright);
+      box-shadow: 0 0 20px rgba(196, 125, 67, 0.18);
+    }
+
+    .badge {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+    .badge.ban { background: var(--danger); color: #fff; }
+    .badge.live { background: var(--ok); color: #fff; }
+
     .flex { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .hidden { display: none !important; }
-    .cfg-row { display: grid; grid-template-columns: 1fr 200px auto; gap: 8px; margin-top: 8px; }
-    @media (max-width: 600px) { .cfg-row { grid-template-columns: 1fr; } }
-    .url-box { background: var(--bg); padding: 8px 12px; border-radius: 8px; font-size: 13px; word-break: break-all; border: 1px dashed var(--border); margin-top: 8px; }
+
+    .cfg-row {
+      display: grid;
+      grid-template-columns: 1fr 200px auto;
+      gap: 8px;
+      margin-top: 8px;
+      align-items: center;
+    }
+    @media (max-width: 640px) {
+      .cfg-row { grid-template-columns: 1fr; }
+    }
+
+    .url-box {
+      background: rgba(14, 9, 6, 0.78);
+      padding: 13px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      word-break: break-all;
+      border: 1px dashed rgba(212, 155, 106, 0.36);
+      margin-top: 10px;
+    }
+
+    .url-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 0;
+      flex-wrap: wrap;
+    }
+
+    .url-line + .url-line {
+      border-top: 1px solid rgba(212, 155, 106, 0.12);
+      margin-top: 6px;
+      padding-top: 10px;
+    }
+
+    .url-text {
+      color: #f3c89e;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+    }
+
+    hr.sep {
+      border: none;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-bright), transparent);
+      margin: 20px 0;
+    }
+
+    .hint {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .login-wrap {
+      max-width: 400px;
+      margin: 12vh auto 0;
+    }
+
+    .toast {
+      font-size: 13px;
+      font-weight: 600;
+      color: #a9e396;
+    }
+    .toast.warn { color: #ffcc80; }
+    .toast.err { color: #ff8a80; }
   </style>
 </head>
 <body>
   <div class="container">
     <!-- Экран входа -->
-    <div id="loginView" class="card" style="max-width: 380px; margin: 80px auto;">
-      <h2>zero — Вход в панель</h2>
-      <label>Пароль</label>
-      <input type="password" id="pwdInput" placeholder="Введите пароль..." />
-      <div id="loginErr" style="color: #ff8a80; font-size: 13px; margin-top: 6px;"></div>
-      <button style="width:100%; margin-top: 14px;" onclick="login()">Войти</button>
+    <div id="loginView" class="card login-wrap">
+      <div class="brand-title" style="margin-bottom: 6px;">
+        <span class="brand-dot"></span>
+        <span>zero</span>
+      </div>
+      <div class="hint" style="margin-bottom: 14px;">Панель управления VPN-подписками</div>
+      <label for="pwdInput">Пароль</label>
+      <input type="password" id="pwdInput" placeholder="Введите пароль..." onkeydown="if(event.key==='Enter') login()" />
+      <div id="loginErr" class="toast err" style="margin-top: 8px;"></div>
+      <button style="width:100%; margin-top: 16px;" onclick="login()">Войти в панель</button>
     </div>
 
     <!-- Основная панель -->
     <div id="appView" class="hidden">
       <div class="flex" style="justify-content: space-between; margin-bottom: 14px;">
-        <h2>zero — Панель подписок</h2>
+        <div class="brand-title">
+          <span class="brand-dot"></span>
+          <span>zero — Подписки</span>
+        </div>
         <div class="flex">
           <button onclick="addSub()">+ Новая подписка</button>
           <button class="secondary" onclick="logout()">Выйти</button>
@@ -80,8 +335,8 @@
       </div>
 
       <div id="editor" class="card hidden">
-        <div class="flex" style="justify-content: space-between;">
-          <h3>Редактирование подписки</h3>
+        <div class="flex" style="justify-content: space-between; margin-bottom: 4px;">
+          <h3>Настройка подписки</h3>
           <div class="flex">
             <button id="banBtn" class="danger" onclick="toggleBan()">Забанить</button>
             <button class="secondary" onclick="deleteSub()">Удалить</button>
@@ -89,16 +344,30 @@
         </div>
 
         <div class="url-box">
-          <strong>Ссылка для Happ / INCY (VLESS):</strong><br>
-          <span id="subUrlVless"></span><br><br>
-          <strong>Ссылка для Happ / INCY (JSON):</strong><br>
-          <span id="subUrlJson"></span>
+          <div class="url-line">
+            <div>
+              <strong style="color:#fff;">Ссылка VLESS (Happ / INCY):</strong><br />
+              <span id="subUrlVless" class="url-text"></span>
+            </div>
+            <button class="secondary small" onclick="copyText(document.getElementById('subUrlVless').textContent, 'Ссылка VLESS скопирована!')">Копировать</button>
+          </div>
+          <div class="url-line">
+            <div>
+              <strong style="color:#fff;">Ссылка JSON (Happ / INCY):</strong><br />
+              <span id="subUrlJson" class="url-text"></span>
+            </div>
+            <button class="secondary small" onclick="copyText(document.getElementById('subUrlJson').textContent, 'Ссылка JSON скопирована!')">Копировать</button>
+          </div>
         </div>
 
         <div class="row">
           <div>
             <label>Название подписки</label>
             <input id="fName" />
+          </div>
+          <div>
+            <label>Ключ (токен) для ?key=</label>
+            <input id="fKey" placeholder="Авто-ключ" oninput="refreshUrls()" />
           </div>
           <div>
             <label>Срок (дата окончания)</label>
@@ -113,7 +382,7 @@
             <input id="fLimit" type="number" />
           </div>
           <div>
-            <label>Использовано трафика (ГБ)</label>
+            <label>Использовано (ГБ)</label>
             <input id="fUsed" type="number" />
           </div>
           <div>
@@ -125,30 +394,31 @@
           </div>
         </div>
 
-        <label style="margin-top: 16px;">Кто подключился (TG юзернеймы, передаются через ?tg=@username):</label>
+        <label style="margin-top: 14px;">Кто подключился (TG юзернеймы, через запятую)</label>
         <input id="fTgUsers" placeholder="@user1, @user2" />
 
-        <hr style="border-color: var(--border); margin: 18px 0;" />
+        <hr class="sep" />
 
-        <h3>Добавить VLESS-конфиг (одна строка = один конфиг)</h3>
+        <h3>Добавить VLESS-конфиги (дубликаты удаляются автоматически)</h3>
         <div class="cfg-row">
-          <input id="newVless" placeholder="vless://..." />
-          <input id="newVlessName" placeholder="Название (необязательно)" />
+          <input id="newVless" placeholder="vless://... (одна строка = один конфиг)" onkeydown="if(event.key==='Enter') addConfigLine()" />
+          <input id="newVlessName" placeholder="Название (необязательно)" onkeydown="if(event.key==='Enter') addConfigLine()" />
           <button onclick="addConfigLine()">Добавить</button>
         </div>
-        <div id="configsContainer" style="margin-top: 12px;"></div>
+        <div id="cfgMsg" class="hint"></div>
+        <div id="configsContainer" style="margin-top: 10px;"></div>
 
-        <hr style="border-color: var(--border); margin: 18px 0;" />
+        <hr class="sep" />
 
-        <h3>JSON конфиг для Happ / INCY (проверяется на ошибки)</h3>
+        <h3>JSON конфиг для Happ / INCY (проверка синтаксиса)</h3>
         <textarea id="fJson" placeholder='{"outbounds": [...]}'></textarea>
-        <div id="jsonStatus" style="font-size: 13px; margin-top: 4px;"></div>
+        <div id="jsonStatus" class="hint"></div>
 
         <div class="flex" style="margin-top: 18px;">
           <button class="ok" onclick="saveAll()">Сохранить изменения</button>
           <button class="secondary" onclick="validateJson()">Проверить JSON</button>
-          <button class="secondary" onclick="exportBackup()">Скачать VLESS/JSON</button>
-          <span id="saveMsg" style="font-size: 13px; color: #a5d6a7;"></span>
+          <button class="secondary" onclick="exportBackup()">Скопировать конфиги</button>
+          <span id="saveMsg" class="toast"></span>
         </div>
       </div>
     </div>
@@ -156,12 +426,35 @@
 
   <script>
     const PASS = 'zeroNEW';
+    const BASE_SUB_URL = 'https://zero-sub-vpn-f7zn.vercel.app/api/sub';
     let token = localStorage.getItem('zero_panel_token') || '';
     let state = { subs: [] };
     let activeId = null;
     let useLocal = false;
 
     if (token === 'zeroNEW_session_ok') initApp();
+
+    function genKey() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+      let out = 'zero_';
+      for (let i = 0; i < 12; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function normalizeConfigKey(link) {
+      return (link || '').trim().split('#')[0].trim();
+    }
+
+    function showToast(text, cls = '') {
+      const msg = document.getElementById('saveMsg');
+      msg.className = 'toast ' + cls;
+      msg.textContent = text;
+      setTimeout(() => { if (msg.textContent === text) msg.textContent = ''; }, 3000);
+    }
+
+    function copyText(text, label) {
+      navigator.clipboard.writeText(text).then(() => showToast(label));
+    }
 
     async function login() {
       const password = document.getElementById('pwdInput').value;
@@ -183,7 +476,6 @@
         }
       } catch (e) {}
 
-      // Фоллбек, если задеплоен только index.html без /api
       if (password === PASS) {
         useLocal = true;
         token = 'zeroNEW_session_ok';
@@ -214,6 +506,7 @@
         state = JSON.parse(localStorage.getItem('zero_panel_data') || '{"subs":[]}');
       }
       if (!state.subs) state.subs = [];
+      state.subs.forEach(s => { if (!s.key) s.key = genKey(); });
       document.getElementById('loginView').classList.add('hidden');
       document.getElementById('appView').classList.remove('hidden');
       renderList();
@@ -223,15 +516,15 @@
     function renderList() {
       const el = document.getElementById('subList');
       if (!state.subs.length) {
-        el.innerHTML = '<div style="color:var(--muted)">Пока нет подписок. Нажмите «+ Новая подписка».</div>';
+        el.innerHTML = '<div class="hint">Пока нет подписок. Нажмите «+ Новая подписка».</div>';
         return;
       }
       el.innerHTML = state.subs.map(s => `
         <div class="sub-item ${s.id === activeId ? 'active' : ''}" onclick="selectSub('${s.id}')">
           <div>
             <strong>${s.name || 'zero'}</strong>
-            <div style="font-size:12px; color:var(--muted)">
-              Лимит: ${s.trafficLimitGb || 0} ГБ | Дней: ${s.days || 0} | TG: ${(s.connectedUsers || []).length}
+            <div class="hint" style="margin-top:2px;">
+              Конфигов: ${(s.configs || []).length} · Лимит: ${s.trafficLimitGb || 0} ГБ · Дней: ${s.days || 0} · TG: ${(s.connectedUsers || []).length}
             </div>
           </div>
           <span class="badge ${s.banned ? 'ban' : 'live'}">${s.banned ? 'БАН' : 'АКТИВНА'}</span>
@@ -243,6 +536,7 @@
       const id = 'sub_' + Math.random().toString(36).slice(2, 9);
       const sub = {
         id,
+        key: genKey(),
         name: 'zero',
         expireDate: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
         days: 30,
@@ -259,16 +553,21 @@
       selectSub(id);
     }
 
+    function refreshUrls() {
+      const key = (document.getElementById('fKey').value || '').trim() || 'zero_key';
+      document.getElementById('subUrlVless').textContent = `${BASE_SUB_URL}?key=${encodeURIComponent(key)}`;
+      document.getElementById('subUrlJson').textContent = `${BASE_SUB_URL}?key=${encodeURIComponent(key)}&format=json`;
+    }
+
     function selectSub(id) {
       activeId = id;
       const s = state.subs.find(x => x.id === id);
       if (!s) return;
+      if (!s.key) s.key = genKey();
       document.getElementById('editor').classList.remove('hidden');
-      const origin = location.origin;
-      document.getElementById('subUrlVless').textContent = `${origin}/sub/${s.id}`;
-      document.getElementById('subUrlJson').textContent = `${origin}/sub/${s.id}?format=json`;
 
       document.getElementById('fName').value = s.name || '';
+      document.getElementById('fKey').value = s.key;
       document.getElementById('fExpire').value = s.expireDate || '';
       document.getElementById('fDays').value = s.days ?? 30;
       document.getElementById('fLimit').value = s.trafficLimitGb ?? 100;
@@ -276,6 +575,9 @@
       document.getElementById('fMode').value = s.mode || 'vless';
       document.getElementById('fTgUsers').value = (s.connectedUsers || []).join(', ');
       document.getElementById('fJson').value = s.jsonConfig || '';
+      document.getElementById('cfgMsg').textContent = '';
+
+      refreshUrls();
 
       const banBtn = document.getElementById('banBtn');
       banBtn.textContent = s.banned ? 'Разбанить' : 'Забанить';
@@ -287,36 +589,83 @@
 
     function renderConfigs(s) {
       const box = document.getElementById('configsContainer');
-      box.innerHTML = (s.configs || []).map((c, idx) => `
+      if (!s.configs || !s.configs.length) {
+        box.innerHTML = '<div class="hint">Конфигов пока нет.</div>';
+        return;
+      }
+      box.innerHTML = s.configs.map((c, idx) => `
         <div class="cfg-row">
           <input value="${c.link.replace(/"/g, '&quot;')}" onchange="updateCfg(${idx}, 'link', this.value)" />
           <input value="${(c.customName || '').replace(/"/g, '&quot;')}" placeholder="Без переименования" onchange="updateCfg(${idx}, 'customName', this.value)" />
-          <button class="danger" onclick="removeCfg(${idx})">Удалить</button>
+          <button class="danger small" onclick="removeCfg(${idx})">Удалить</button>
         </div>
       `).join('');
     }
 
     function addConfigLine() {
       const s = state.subs.find(x => x.id === activeId);
-      const link = document.getElementById('newVless').value.trim();
+      if (!s) return;
+      const raw = document.getElementById('newVless').value.trim();
       const customName = document.getElementById('newVlessName').value.trim();
-      if (!link) return;
+      const cfgMsg = document.getElementById('cfgMsg');
+      if (!raw) return;
+
       s.configs = s.configs || [];
-      s.configs.push({ link, customName });
+      const existing = new Set(s.configs.map(c => normalizeConfigKey(c.link)));
+
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let added = 0;
+      let skipped = 0;
+
+      for (const link of lines) {
+        const key = normalizeConfigKey(link);
+        if (!key || existing.has(key)) {
+          skipped++;
+          continue;
+        }
+        existing.add(key);
+        s.configs.push({ link, customName: lines.length === 1 ? customName : '' });
+        added++;
+      }
+
       document.getElementById('newVless').value = '';
       document.getElementById('newVlessName').value = '';
+
+      if (skipped > 0 && added === 0) {
+        cfgMsg.style.color = '#ffcc80';
+        cfgMsg.textContent = `Такой конфиг уже есть (пропущено дубликатов: ${skipped}).`;
+      } else if (skipped > 0) {
+        cfgMsg.style.color = '#ffcc80';
+        cfgMsg.textContent = `Добавлено: ${added}, пропущено дубликатов: ${skipped}.`;
+      } else {
+        cfgMsg.style.color = '#a9e396';
+        cfgMsg.textContent = `Добавлено конфигов: ${added}.`;
+      }
+
       renderConfigs(s);
+      renderList();
     }
 
     function updateCfg(idx, field, val) {
       const s = state.subs.find(x => x.id === activeId);
-      if (s && s.configs[idx]) s.configs[idx][field] = val;
+      if (!s || !s.configs[idx]) return;
+      if (field === 'link') {
+        const newKey = normalizeConfigKey(val);
+        const dup = s.configs.some((c, i) => i !== idx && normalizeConfigKey(c.link) === newKey);
+        if (dup) {
+          showToast('Дубликат конфига — изменение отменено', 'warn');
+          renderConfigs(s);
+          return;
+        }
+      }
+      s.configs[idx][field] = val;
     }
 
     function removeCfg(idx) {
       const s = state.subs.find(x => x.id === activeId);
       s.configs.splice(idx, 1);
       renderConfigs(s);
+      renderList();
     }
 
     function toggleBan() {
@@ -345,7 +694,7 @@
       }
       try {
         JSON.parse(raw);
-        st.style.color = '#a5d6a7';
+        st.style.color = '#a9e396';
         st.textContent = 'JSON валиден — ошибок нет.';
         return true;
       } catch (e) {
@@ -370,11 +719,7 @@
           return link;
         }).filter(Boolean).join('\n');
       }
-      navigator.clipboard.writeText(content).then(() => {
-        const msg = document.getElementById('saveMsg');
-        msg.textContent = 'Скопировано в буфер обмена!';
-        setTimeout(() => (msg.textContent = ''), 2500);
-      });
+      copyText(content, 'Конфиги скопированы в буфер обмена!');
     }
 
     async function saveAll() {
@@ -382,6 +727,7 @@
         const s = state.subs.find(x => x.id === activeId);
         if (s) {
           s.name = document.getElementById('fName').value;
+          s.key = (document.getElementById('fKey').value || '').trim() || s.key || genKey();
           s.expireDate = document.getElementById('fExpire').value;
           s.days = Number(document.getElementById('fDays').value || 0);
           s.trafficLimitGb = Number(document.getElementById('fLimit').value || 0);
@@ -389,16 +735,25 @@
           s.mode = document.getElementById('fMode').value;
           s.connectedUsers = document.getElementById('fTgUsers').value.split(',').map(x => x.trim()).filter(Boolean);
           s.jsonConfig = document.getElementById('fJson').value;
+
+          // Дополнительная очистка дубликатов перед сохранением
+          const seen = new Set();
+          s.configs = (s.configs || []).filter(c => {
+            const k = normalizeConfigKey(c.link);
+            if (!k || seen.has(k)) return false;
+            seen.add(k);
+            return true;
+          });
+          renderConfigs(s);
+          refreshUrls();
         }
       }
       if (!validateJson()) return;
 
-      const msg = document.getElementById('saveMsg');
       if (useLocal) {
         localStorage.setItem('zero_panel_data', JSON.stringify(state));
-        msg.textContent = 'Сохранено локально!';
+        showToast('Сохранено локально!');
         renderList();
-        setTimeout(() => (msg.textContent = ''), 2500);
         return;
       }
 
@@ -408,11 +763,10 @@
         body: JSON.stringify(state)
       });
       if (r.ok) {
-        msg.textContent = 'Сохранено на сервере!';
+        showToast('Сохранено на сервере!');
         renderList();
-        setTimeout(() => (msg.textContent = ''), 2500);
       } else {
-        msg.textContent = 'Ошибка сохранения';
+        showToast('Ошибка сохранения', 'err');
       }
     }
   </script>
