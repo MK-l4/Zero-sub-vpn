@@ -1,4 +1,10 @@
 {
-  "name": "zero-vpn-sub",
-  "version": "1.0.0"
+  "name": "zero-sub-vpn",
+  "version": "1.0.0",
+  "description": "VPN subscription panel and API for zero-sub-vpn",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@upstash/redis": "^1.34.3"
+  }
 }
