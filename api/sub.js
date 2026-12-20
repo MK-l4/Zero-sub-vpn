@@ -1,11 +1,44 @@
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+function readConfigsFromDisk() {
+  const candidates = [
+    path.join(process.cwd(), 'configs.json'),
+    path.join(__dirname, '..', 'configs.json'),
+    path.join(process.cwd(), 'config.json'),
+    path.join(process.cwd(), 'config.txt'),
+  ];
+
+  for (const filePath of candidates) {
+    try {
+      if (!fs.existsSync(filePath)) continue;
+      const raw = fs.readFileSync(filePath, 'utf-8').trim();
+      if (!raw) continue;
+
+      if (filePath.endsWith('.txt')) {
+        return raw
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter((line) => line && !line.startsWith('#'));
+      }
+
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+      if (parsed && Array.isArray(parsed.configs)) return parsed.configs;
+    } catch {
+      // Пробуем следующий путь
+    }
+  }
+
+  return null;
+}
 
 export default async function handler(req, res) {
   const key = typeof req.query.key === 'string' ? req.query.key.trim() : '';
 
-  // Читаем ключи из Environment Variables (SUB_KEYS через запятую)
-  // Если SUB_KEYS не задана — пускаем с любым ключом, чтобы не ломать работу
   const envKeys = (process.env.SUB_KEYS || '')
     .split(',')
     .map((item) => item.trim())
@@ -16,20 +49,21 @@ export default async function handler(req, res) {
     return res.end('Invalid or missing subscription key');
   }
 
-  // Читаем configs.json из корня проекта
-  const configsPath = path.join(process.cwd(), 'configs.json');
-  let rawConfigs = [];
+  let rawConfigs = readConfigsFromDisk();
 
-  try {
-    const fileContent = fs.readFileSync(configsPath, 'utf-8');
-    const parsed = JSON.parse(fileContent);
-
-    if (Array.isArray(parsed)) {
-      rawConfigs = parsed;
-    } else if (parsed && Array.isArray(parsed.configs)) {
-      rawConfigs = parsed.configs;
+  // Резервный импорт на случай, если Vercel бандлит configs.json как модуль
+  if (!rawConfigs) {
+    try {
+      const mod = await import('../configs.json', { with: { type: 'json' } });
+      const data = mod.default;
+      if (Array.isArray(data)) rawConfigs = data;
+      else if (data && Array.isArray(data.configs)) rawConfigs = data.configs;
+    } catch {
+      rawConfigs = null;
     }
-  } catch (err) {
+  }
+
+  if (!rawConfigs) {
     res.status(500).setHeader('Content-Type', 'text/plain; charset=utf-8');
     return res.end('Failed to read configs.json');
   }
@@ -47,8 +81,6 @@ export default async function handler(req, res) {
 
   const channelUrl = 'https://t.me/BUNKER_KOTA';
   const encodedBody = Buffer.from(cleanConfigs.join('\n'), 'utf-8').toString('base64');
-
-  // Дата окончания: 01.01.2030 23:59:59 UTC
   const expireUnix = Math.floor(new Date('2030-01-01T23:59:59Z').getTime() / 1000);
 
   res.setHeader('Content-Type', 'text/plain; charset=utf-8');
@@ -58,7 +90,6 @@ export default async function handler(req, res) {
   res.setHeader('Profile-Web-Page-Url', channelUrl);
   res.setHeader('Support-Url', channelUrl);
   res.setHeader('Profile-Update-Interval', '6');
-  // total=0 — безлимит трафика
   res.setHeader(
     'Subscription-Userinfo',
     `upload=0; download=0; total=0; expire=${expireUnix}`
