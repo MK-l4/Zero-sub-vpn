@@ -4,6 +4,45 @@ import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+function extractConfigString(item) {
+  if (typeof item === 'string') {
+    return item.trim();
+  }
+  if (!item || typeof item !== 'object') {
+    return '';
+  }
+
+  const candidate =
+    item.link ??
+    item.url ??
+    item.uri ??
+    item.config ??
+    item.value ??
+    item.proxy ??
+    item.raw ??
+    '';
+
+  if (typeof candidate === 'string' && candidate.trim()) {
+    return candidate.trim();
+  }
+
+  return '';
+}
+
+function normalizeConfigsList(data) {
+  const list = Array.isArray(data)
+    ? data
+    : data && Array.isArray(data.configs)
+      ? data.configs
+      : null;
+
+  if (!list) return null;
+
+  return list
+    .map(extractConfigString)
+    .filter((line) => line && !line.startsWith('#'));
+}
+
 function readConfigsFromDisk() {
   const candidates = [
     path.join(process.cwd(), 'configs.json'),
@@ -26,8 +65,8 @@ function readConfigsFromDisk() {
       }
 
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) return parsed;
-      if (parsed && Array.isArray(parsed.configs)) return parsed.configs;
+      const normalized = normalizeConfigsList(parsed);
+      if (normalized) return normalized;
     } catch {
       // Пробуем следующий путь
     }
@@ -49,28 +88,21 @@ export default async function handler(req, res) {
     return res.end('Invalid or missing subscription key');
   }
 
-  let rawConfigs = readConfigsFromDisk();
+  let cleanConfigs = readConfigsFromDisk();
 
-  // Резервный импорт на случай, если Vercel бандлит configs.json как модуль
-  if (!rawConfigs) {
+  if (!cleanConfigs) {
     try {
       const mod = await import('../configs.json', { with: { type: 'json' } });
-      const data = mod.default;
-      if (Array.isArray(data)) rawConfigs = data;
-      else if (data && Array.isArray(data.configs)) rawConfigs = data.configs;
+      cleanConfigs = normalizeConfigsList(mod.default);
     } catch {
-      rawConfigs = null;
+      cleanConfigs = null;
     }
   }
 
-  if (!rawConfigs) {
+  if (!cleanConfigs) {
     res.status(500).setHeader('Content-Type', 'text/plain; charset=utf-8');
     return res.end('Failed to read configs.json');
   }
-
-  const cleanConfigs = rawConfigs
-    .map((line) => String(line).trim())
-    .filter((line) => line && !line.startsWith('#'));
 
   const profileTitle = 'ZERO VPN 🔥';
   const announceText = [
