@@ -4,6 +4,24 @@ import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+const URI_PREFIXES = [
+  'vless://',
+  'vmess://',
+  'trojan://',
+  'hysteria2://',
+  'hy2://',
+  'ss://',
+  'ssr://',
+  'tuic://',
+  'wireguard://',
+];
+
+function isLink(str) {
+  if (typeof str !== 'string') return false;
+  const s = str.trim();
+  return URI_PREFIXES.some((p) => s.startsWith(p));
+}
+
 export default async function handler(req, res) {
   const key = typeof req.query.key === 'string' ? req.query.key.trim() : '';
 
@@ -23,52 +41,20 @@ export default async function handler(req, res) {
     path.join(process.cwd(), 'config.json'),
   ];
 
-  let foundPath = null;
   let rawText = null;
-  const errors = [];
-
   for (const filePath of candidates) {
     try {
       if (fs.existsSync(filePath)) {
-        rawText = fs.readFileSync(filePath, 'utf-8');
-        foundPath = filePath;
+        rawText = fs.readFileSync(filePath, 'utf-8').trim();
         break;
       }
-    } catch (e) {
-      errors.push(`${filePath}: ${e.message}`);
-    }
+    } catch {}
   }
 
   if (rawText === null) {
-    let dirFiles = [];
-    try {
-      dirFiles = fs.readdirSync(process.cwd());
-    } catch (e) {
-      dirFiles = [`readdir error: ${e.message}`];
-    }
-
     res.status(500).setHeader('Content-Type', 'text/plain; charset=utf-8');
-    return res.end(
-      `Failed to read configs.json\n` +
-      `cwd: ${process.cwd()}\n` +
-      `files in cwd: ${dirFiles.join(', ')}\n` +
-      `errors: ${errors.join(' | ')}`
-    );
+    return res.end('configs.json not found');
   }
-
-  let parsedJson;
-  try {
-    parsedJson = JSON.parse(rawText);
-  } catch (e) {
-    res.status(500).setHeader('Content-Type', 'text/plain; charset=utf-8');
-    return res.end(`Invalid JSON in ${foundPath}: ${e.message}`);
-  }
-
-  // Если внутри { "configs": [...] } — берём содержимое, иначе отдаём как есть
-  const jsonPayload =
-    parsedJson && typeof parsedJson === 'object' && !Array.isArray(parsedJson) && Array.isArray(parsedJson.configs)
-      ? parsedJson.configs
-      : parsedJson;
 
   const profileTitle = 'ZERO VPN 🔥';
   const announceText = [
@@ -76,12 +62,10 @@ export default async function handler(req, res) {
     '💬CHANNEL - BUNKER_KOTA',
     '⚙️Обновите если не работает',
   ].join('\n');
-
   const channelUrl = 'https://t.me/BUNKER_KOTA';
   const expireUnix = Math.floor(new Date('2030-01-01T23:59:59Z').getTime() / 1000);
 
   res.status(200);
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Profile-Title', `base64:${Buffer.from(profileTitle, 'utf-8').toString('base64')}`);
   res.setHeader('Announce', `base64:${Buffer.from(announceText, 'utf-8').toString('base64')}`);
@@ -93,5 +77,34 @@ export default async function handler(req, res) {
     `upload=0; download=0; total=0; expire=${expireUnix}`
   );
 
-  return res.end(JSON.stringify(jsonPayload, null, 2));
+  // 1. Если в configs.json просто вставлены ссылки (даже не в JSON-формате)
+  const rawLines = rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (rawLines.length > 0 && rawLines.every(isLink)) {
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    return res.end(rawLines.join('\n'));
+  }
+
+  // 2. Иначе парсим как JSON
+  let parsed;
+  try {
+    parsed = JSON.parse(rawText);
+  } catch (e) {
+    res.status(500).setHeader('Content-Type', 'text/plain; charset=utf-8');
+    return res.end(`Invalid configs.json: ${e.message}`);
+  }
+
+  const payload =
+    parsed && typeof parsed === 'object' && !Array.isArray(parsed) && Array.isArray(parsed.configs)
+      ? parsed.configs
+      : parsed;
+
+  // Если внутри массив ссылок ["vless://...", "hy2://..."] — отдаём как текст по строкам
+  if (Array.isArray(payload) && payload.length > 0 && payload.every(isLink)) {
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    return res.end(payload.map((s) => s.trim()).join('\n'));
+  }
+
+  // Во всех остальных случаях отдаём как JSON
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  return res.end(JSON.stringify(payload, null, 2));
 }
