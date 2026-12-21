@@ -56,7 +56,7 @@ export default async function handler(req, res) {
     return res.end('configs.json not found');
   }
 
-  const profileTitle = 'ZERO VPN 🔥';
+  const profileTitle = 'PARSER 🔥';
   const announceText = [
     '🔥ZERO VPN',
     '💬CHANNEL - BUNKER_KOTA',
